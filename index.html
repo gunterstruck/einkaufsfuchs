@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="src/styles/farben.css">
     <link rel="stylesheet" href="src/styles/stamm/base.css">
     <link rel="stylesheet" href="src/styles/foxi.css">
+    <script src="src/theme-boot.js"></script>
 </head>
 <body>
     <div id="app">
@@ -54,7 +55,9 @@
                  Namen zu hören, nicht zwei. Deshalb braucht es hier kein
                  einziges `aria`-Attribut. -->
             <div class="brand">
-                <img class="brand-icon" src="icons/foxi.svg?v=0.15.1" alt="">
+                <button type="button" class="brand-fox-btn" id="brand-fox" aria-label="Farbwelt wechseln">
+                    <img class="brand-icon" src="icons/foxi.svg?v=0.15.1" alt="">
+                </button>
                 <span class="brand-name brand-lang" data-text="app.name">EinkaufsFuchs</span>
                 <span class="brand-name brand-kurz">
                     <span data-text="app.kurz">Foxi</span>

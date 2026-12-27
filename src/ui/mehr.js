@@ -718,8 +718,12 @@ function datenKarte() {
 function fusszeile() {
     const fuss = document.createElement('p');
     fuss.className = 'fusszeile';
+    const dsLink = document.createElement('a');
+    dsLink.href = 'datenschutz.html';
+    dsLink.textContent = t('mehr.datenschutzLink');
     fuss.append(
-        document.createTextNode(`${t('app.name')} · ${t('mehr.version', VERSION)}`),
+        document.createTextNode(`${t('app.name')} · ${t('mehr.version', VERSION)} · `),
+        dsLink,
         document.createElement('br'),
         document.createTextNode(t('mehr.lizenz'))
     );

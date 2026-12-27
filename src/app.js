@@ -15,6 +15,7 @@ import { katalogVerdrahten, zeichneKatalog, synchronisiereKacheln } from './ui/k
 import { mehrVerdrahten, zeichneMehr } from './ui/mehr.js';
 import { qrAusAdresseUebernehmen } from './ui/teilen.js';
 import { initPwaUpdate } from './pwa-update.js';
+import { farbweltVerdrahten } from './farbwelt.js';
 
 /* Welcher Bildschirm ist gegenüber dem Zustand veraltet? Ein Bereich, den
    niemand ansieht, wird nicht gezeichnet – er merkt sich nur, dass er es
@@ -93,6 +94,7 @@ function tageswechselVerdrahten() {
 }
 
 async function los() {
+    farbweltVerdrahten();
     schaleVerdrahten();
     listeVerdrahten();
     katalogVerdrahten();

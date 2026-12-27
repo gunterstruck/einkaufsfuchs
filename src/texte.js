@@ -102,7 +102,15 @@ const DE = {
             'Liste, Kaufhistorie und eigene Artikel löschen und den Katalog neu aufsetzen?',
         allesZurueckgesetzt: 'Foxi ist zurückgesetzt',
         version: (v) => `Version ${v}`,
-        lizenz: 'MIT-Lizenz · frei zu benutzen und weiterzugeben'
+        lizenz: 'MIT-Lizenz · frei zu benutzen und weiterzugeben',
+        datenschutzLink: 'Datenschutz'
+    },
+
+    farbwelt: {
+        pastel: 'Pastell-Tag',
+        night: 'Sternennacht',
+        meldung: (name) => `Farbwelt: ${name}`,
+        beschriftung: (name) => `Farbwelt wechseln (aktuell ${name})`
     },
 
     rezepte: {

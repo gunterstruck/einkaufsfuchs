@@ -14,12 +14,16 @@ const CACHE = 'einkaufsfuchs-v0.15.1';
 const SCHALE = [
     './',
     'index.html',
+    'datenschutz.html',
     'manifest.webmanifest',
     'src/styles/stamm/variables.css',
     'src/styles/farben.css',
+    'src/styles/datenschutz.css',
     'src/styles/stamm/base.css',
     'src/styles/foxi.css',
     'src/app.js',
+    'src/theme-boot.js',
+    'src/farbwelt.js',
     'src/pwa-update.js',
     'src/texte.js',
     'src/logik.js',
@@ -98,14 +102,19 @@ self.addEventListener('fetch', (ereignis) => {
 async function schaleAusliefern(ereignis) {
     const anfrage = ereignis.request;
     const cache = await caches.open(CACHE);
-    const treffer = await cache.match('index.html');
+    const ziel = new URL(anfrage.url).pathname.endsWith('/datenschutz.html')
+        ? 'datenschutz.html'
+        : 'index.html';
+    const treffer = ziel === 'datenschutz.html'
+        ? await cache.match('datenschutz.html')
+        : await cache.match('index.html');
     if (treffer) return treffer;
 
     /* Was jetzt ankommt, wird zur neuen Schale. Was mit einem Fehlercode
        ankommt, geht unverändert durch: Die Antwort des Servers ist für den
        Menschen davor brauchbarer als ein Netzwerkfehler aus dem Nichts. */
     const antwort = await fetch(anfrage);
-    if (antwort && antwort.ok) sichere(ereignis, cache, 'index.html', antwort.clone());
+    if (antwort && antwort.ok) sichere(ereignis, cache, ziel, antwort.clone());
     return antwort;
 }
 
