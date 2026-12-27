@@ -14,7 +14,7 @@
          Safari-Hülle mit Adressleiste statt im Vollbild. -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Foxi">
+    <meta name="apple-mobile-web-app-title" content="EinkaufsFuchs">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=0.15.1">
 
     <title>EinkaufsFuchs – Einkaufsliste</title>
@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="src/styles/farben.css">
     <link rel="stylesheet" href="src/styles/stamm/base.css">
     <link rel="stylesheet" href="src/styles/foxi.css">
+    <link rel="stylesheet" href="src/styles/weg.css">
     <script src="src/theme-boot.js"></script>
 </head>
 <body>
@@ -58,11 +59,7 @@
                 <button type="button" class="brand-fox-btn" id="brand-fox" aria-label="Farbwelt wechseln">
                     <img class="brand-icon" src="icons/foxi.svg?v=0.15.1" alt="">
                 </button>
-                <span class="brand-name brand-lang" data-text="app.name">EinkaufsFuchs</span>
-                <span class="brand-name brand-kurz">
-                    <span data-text="app.kurz">Foxi</span>
-                    <em data-text="app.anspruch">Einkauf</em>
-                </span>
+                <span class="brand-name" data-text="app.name">EinkaufsFuchs</span>
             </div>
             <div class="depth-switch seg-toggle" id="modus-schalter" role="group"
                  data-titel="tiefe.hinweis" data-beschriftung="tiefe.beschriftung">
@@ -91,7 +88,12 @@
                 <div id="katalog-inhalt"></div>
             </section>
 
-            <!-- Bereich 3: mehr ─────────────────────────────────────────── -->
+            <!-- Bereich 3: Der Weg ──────────────────────────────────────── -->
+            <section id="bereich-weg" class="bereich bereich-weg" role="tabpanel" aria-labelledby="tab-weg" hidden>
+                <div id="weg-inhalt"></div>
+            </section>
+
+            <!-- Bereich 4: mehr ─────────────────────────────────────────── -->
             <section id="bereich-mehr" class="bereich" role="tabpanel" aria-labelledby="tab-mehr" hidden>
                 <div class="bereich-kopf">
                     <h1 data-text="mehr.titel">Mehr</h1>
@@ -112,6 +114,10 @@
             <button type="button" class="tab" id="tab-katalog" data-bereich="katalog" role="tab" aria-selected="false">
                 <span class="tab-icon" aria-hidden="true">🧺</span>
                 <span class="tab-text" data-text="bereiche.katalog">Katalog</span>
+            </button>
+            <button type="button" class="tab" id="tab-weg" data-bereich="weg" role="tab" aria-selected="false">
+                <span class="tab-icon" aria-hidden="true">🧭</span>
+                <span class="tab-text" data-text="bereiche.weg">Weg</span>
             </button>
             <button type="button" class="tab" id="tab-mehr" data-bereich="mehr" role="tab" aria-selected="false">
                 <span class="tab-icon" aria-hidden="true">⋯</span>

@@ -2,9 +2,9 @@
    DIE GRENZSCHICHT & FARBWELTEN (Pastell-Tag ↔ Sternennacht)
 
    `stamm/variables.css` bleibt unverändert die gemeinsame Basis der Familie.
-   Hier legt Foxi seine Auswahlfläche und die per Fuchskopf umschaltbaren
-   Farbwelten „Pastell-Tag“ (Standard, hell & freundlich im Supermarkt) und
-   „Sternennacht“ (ruhig abends auf dem Sofa) darüber.
+   Hier legt EinkaufsFuchs seine freundliche Pastell-Tag-Farbwelt (Standard)
+   und die ruhige Sternennacht (abends auf dem Sofa) über das Grundgerüst –
+   umschaltbar per Tipp auf den Fuchskopf.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root,
@@ -13,17 +13,34 @@
     --color-primary-soft: #e6faf6;
     --color-bg: #f8f7ff;
     --color-surface: #ffffff;
-    --color-surface-2: #f2f0fd;
+    --color-surface-2: #f3f0fe;
     --color-border: #ddd7f5;
     --color-text: #1e2448;
     --color-text-muted: #566085;
+    --ef-violet: #2e2a5e;
+    --ef-warm: #c95d0a;
+    --ef-warm-hover: #a84b06;
+    --ef-warm-ink: #ffffff;
+    --ef-route: #d9468f;
+    --ef-route-ink: #b8245f;
+    --ef-route-halo: #ffffff;
+    --ef-bar-bg: rgba(255, 255, 255, 0.94);
+    --ef-bar-border: rgba(221, 215, 245, 0.95);
+    --ef-card-shadow: 0 8px 24px rgba(46, 42, 94, 0.08);
 }
 
 :root[data-theme="pastel"] body {
     background-image:
-        radial-gradient(circle at 12% 8%, rgba(229, 219, 255, 0.52) 0%, transparent 45%),
-        radial-gradient(circle at 88% 12%, rgba(255, 228, 196, 0.5) 0%, transparent 44%),
-        radial-gradient(circle at 18% 82%, rgba(200, 247, 234, 0.44) 0%, transparent 46%);
+        radial-gradient(circle at 10% 8%, rgba(229, 219, 255, 0.56) 0%, transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(255, 224, 186, 0.54) 0%, transparent 44%),
+        radial-gradient(circle at 18% 82%, rgba(200, 247, 234, 0.48) 0%, transparent 46%);
+}
+
+:root[data-theme="pastel"] .topbar,
+:root[data-theme="pastel"] .tableiste {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 :root[data-theme="night"] {
@@ -42,12 +59,29 @@
     --color-success: #4ade80;
     --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.35);
     --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --ef-violet: #f8fafc;
+    --ef-warm: #f59e0b;
+    --ef-warm-hover: #fbbf24;
+    --ef-warm-ink: #0f172a;
+    --ef-route: #f59e0b;
+    --ef-route-ink: #fbbf24;
+    --ef-route-halo: #081326;
+    --ef-bar-bg: rgba(16, 32, 60, 0.94);
+    --ef-bar-border: rgba(37, 61, 102, 0.95);
+    --ef-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
 }
 
 :root[data-theme="night"] body {
     background-image:
-        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.2) 0%, transparent 46%),
-        radial-gradient(circle at 84% 20%, rgba(45, 212, 191, 0.12) 0%, transparent 42%);
+        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 84% 20%, rgba(45, 212, 191, 0.14) 0%, transparent 42%);
+}
+
+:root[data-theme="night"] .topbar,
+:root[data-theme="night"] .tableiste {
+    background: rgba(16, 32, 60, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 :root[data-theme="night"] button.primary {

@@ -97,13 +97,23 @@ function leererZustand() {
     const text = document.createElement('p');
     text.textContent = t('liste.leerText');
 
+    const aktionen = document.createElement('div');
+    aktionen.className = 'leer-aktionen';
+
     const knopf = document.createElement('button');
     knopf.type = 'button';
     knopf.className = 'primary';
     knopf.textContent = t('liste.leerKnopf');
     knopf.addEventListener('click', () => zeigeBereich('katalog'));
 
-    block.append(icon, titel, text, knopf);
+    const wegKnopf = document.createElement('button');
+    wegKnopf.type = 'button';
+    wegKnopf.className = 'leer-weg-knopf';
+    wegKnopf.textContent = t('liste.leerWegKnopf');
+    wegKnopf.addEventListener('click', () => zeigeBereich('weg'));
+
+    aktionen.append(knopf, wegKnopf);
+    block.append(icon, titel, text, aktionen);
     return block;
 }
 

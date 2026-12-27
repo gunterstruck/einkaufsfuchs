@@ -1,0 +1,544 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   EINKAUFSFUCHS „DER WEG“ – Nach dem WanderFuchs-Prinzip:
+   Geschwungene SVG-Linie von Punkt 1 bis zum Ziel, der EinkaufsFuchs springt
+   beim Scrollen von Station zu Station (100 % CSP-konform ohne Inline-Styles),
+   unten schwebt immer die Fortschritts- & Aktionsleiste.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.bereich-weg {
+    padding-top: 14px;
+    padding-bottom: 112px;
+}
+
+.ef-weg-stage {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding-bottom: 16px;
+}
+
+/* ── Hero-Bühne ──────────────────────────────────────────────────────────── */
+.ef-weg-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    padding: 22px 20px 20px;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    box-shadow: var(--ef-card-shadow);
+}
+
+.ef-weg-eyebrow {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ef-route-ink);
+}
+
+.ef-weg-hero h1 {
+    margin: 6px 0 8px;
+    font-size: clamp(1.48rem, 6vw, 1.96rem);
+    line-height: 1.1;
+    font-weight: 850;
+    letter-spacing: -0.025em;
+    color: var(--ef-violet);
+}
+
+.ef-weg-sub {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.48;
+    color: var(--color-text-muted);
+}
+
+.ef-weg-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.ef-weg-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: none;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+}
+
+:root[data-theme="night"] .ef-weg-hero-btn {
+    color: #062124;
+}
+
+.ef-weg-hero-btn:hover {
+    background: var(--color-primary-dark);
+}
+
+/* ── Der geschwungene Pfad ──────────────────────────────────────────────── */
+.ef-weg-track {
+    position: relative;
+    padding: 8px 0 18px;
+}
+
+.ef-weg-intro {
+    position: relative;
+    z-index: 1;
+    padding: 16px 76px 8px 10px;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.42;
+    color: var(--color-text-muted);
+}
+
+.ef-weg-intro strong {
+    display: block;
+    color: var(--color-text);
+    font-size: 0.98rem;
+    margin-bottom: 2px;
+}
+
+.ef-weg-linie {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.ef-weg-rand {
+    fill: none;
+    stroke: var(--ef-route-halo);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ef-weg-gegangen {
+    fill: none;
+    stroke: var(--ef-route);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ef-weg-rest {
+    fill: none;
+    stroke: var(--ef-route);
+    stroke-opacity: 0.42;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 11;
+}
+
+.ef-weg-fuchs-halo {
+    fill: var(--ef-route-halo);
+    stroke: var(--ef-route);
+    stroke-width: 2.5;
+    filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.22));
+}
+
+/* ── Stationen (abwechselnd rechts · links · mittig Ziel) ───────────────── */
+.ef-punkt {
+    position: relative;
+    z-index: 1;
+    padding: 54px 8px 0;
+}
+
+.ef-marke {
+    position: absolute;
+    top: 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 850;
+    font-size: 1.1rem;
+    background: var(--color-surface);
+    color: var(--ef-route-ink);
+    border: 4px solid var(--ef-route);
+    box-shadow: 0 4px 14px rgba(217, 70, 143, 0.22);
+    transition: background 0.28s ease, color 0.28s ease, transform 0.25s ease;
+}
+
+.ef-marke.erreicht {
+    background: var(--ef-route);
+    color: #ffffff;
+}
+
+:root[data-theme="night"] .ef-marke.erreicht {
+    color: #0f172a;
+}
+
+.ef-punkt.rechts .ef-marke { right: 14px; }
+.ef-punkt.links .ef-marke { left: 14px; }
+
+.ef-punkt.rechts .ef-punkt-text {
+    padding-right: 74px;
+    padding-left: 6px;
+}
+
+.ef-punkt.links .ef-punkt-text {
+    padding-left: 74px;
+    padding-right: 6px;
+}
+
+.ef-punkt-dach {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ef-route-ink);
+}
+
+.ef-punkt h2 {
+    margin: 4px 0 6px;
+    font-size: clamp(1.26rem, 5vw, 1.56rem);
+    line-height: 1.14;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+}
+
+.ef-punkt-text p:not(.ef-punkt-dach) {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.46;
+    color: var(--color-text-muted);
+}
+
+/* Ziel-Station (Punkt 5, mittig) */
+.ef-punkt.ziel {
+    padding-top: 72px;
+    text-align: center;
+}
+
+.ef-punkt.ziel .ef-marke {
+    left: 50%;
+    top: 56px;
+    margin-left: -26px;
+    width: 52px;
+    height: 52px;
+}
+
+.ef-punkt.ziel .ef-marke svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+.ef-punkt.ziel .ef-punkt-text {
+    padding: 52px 8px 0;
+}
+
+/* ── Illustrierte Stations-Karten ───────────────────────────────────────── */
+.ef-station-card {
+    margin-top: 14px;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 22px;
+    padding: 14px 15px;
+    box-shadow: var(--ef-card-shadow);
+    text-align: left;
+}
+
+.ef-mini-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-size: 0.74rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+:root[data-theme="night"] .ef-mini-badge {
+    color: var(--color-primary);
+}
+
+.ef-mini-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.ef-mini-tile {
+    padding: 9px 10px;
+    border-radius: 13px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-text);
+    text-align: center;
+}
+
+.ef-mini-tile.ist-aktiv {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+:root[data-theme="night"] .ef-mini-tile.ist-aktiv {
+    color: var(--color-primary);
+}
+
+.ef-mini-rows {
+    display: grid;
+    gap: 7px;
+}
+
+.ef-mini-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.ef-mini-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    margin-bottom: 10px;
+}
+
+.ef-mini-switch span {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+}
+
+.ef-mini-switch .ist-aktiv {
+    background: var(--color-primary);
+    color: #ffffff;
+}
+
+:root[data-theme="night"] .ef-mini-switch .ist-aktiv {
+    color: #062124;
+}
+
+.ef-mini-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ef-mini-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.ef-mini-qr-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ef-mini-qr-svg {
+    width: 60px;
+    height: 60px;
+    flex: 0 0 60px;
+    border-radius: 12px;
+    padding: 6px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    color: var(--ef-violet);
+}
+
+.ef-ziel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.ef-btn-warm {
+    min-height: 48px;
+    padding: 10px 18px;
+    border-radius: 16px;
+    border: none;
+    background: var(--ef-warm);
+    color: var(--ef-warm-ink);
+    font-size: 0.95rem;
+    font-weight: 850;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(201, 93, 10, 0.24);
+}
+
+.ef-btn-warm:hover {
+    background: var(--ef-warm-hover);
+}
+
+.ef-btn-soft {
+    min-height: 46px;
+    padding: 10px 18px;
+    border-radius: 16px;
+    border: 1.5px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.9rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.ef-btn-soft:hover {
+    background: var(--color-surface-2);
+}
+
+/* ── Schwebende Fortschritts- & Aktionsleiste unten ─────────────────────── */
+.ef-weg-leiste {
+    position: fixed;
+    z-index: 25;
+    left: 50%;
+    bottom: calc(var(--tableiste-height) + env(safe-area-inset-bottom) + 10px);
+    transform: translateX(-50%);
+    width: min(496px, calc(100% - 20px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 8px 8px;
+    border-radius: 22px;
+    background: var(--ef-bar-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid var(--ef-bar-border);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+}
+
+.ef-weg-leiste[hidden] {
+    display: none;
+}
+
+.ef-weg-leiste-cta {
+    flex: 1 1 auto;
+    min-height: 46px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 15px;
+    background: var(--ef-warm);
+    color: var(--ef-warm-ink);
+    font-size: 0.92rem;
+    font-weight: 850;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(201, 93, 10, 0.24);
+}
+
+.ef-weg-leiste-cta:hover {
+    background: var(--ef-warm-hover);
+}
+
+.ef-weg-fortschritt {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 86px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.ef-weg-punkte {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ef-weg-punkte button {
+    width: 12px;
+    height: 12px;
+    min-height: 12px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--ef-route);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ef-weg-punkte button.ziel-dot {
+    border-radius: 3px;
+}
+
+.ef-weg-punkte button.erreicht {
+    background: var(--ef-route);
+}
+
+.ef-weg-punkte button.aktuell {
+    transform: scale(1.28);
+}
+
+/* Leer-Zustand in der Liste: sekundärer Weg-Knopf */
+.leer-aktionen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.leer-weg-knopf {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.leer-weg-knopf:hover {
+    background: var(--color-surface-2);
+}
+
+@media (min-width: 900px) and (min-height: 480px) and (orientation: landscape) {
+    .ef-weg-leiste {
+        left: calc(50% + (var(--leiste-breite) + var(--katalogspalte)) / 2);
+        bottom: 18px;
+        width: min(496px, calc(100% - var(--leiste-breite) - var(--katalogspalte) - 36px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ef-marke,
+    .ef-weg-punkte button {
+        transition: none;
+    }
+}
