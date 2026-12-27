@@ -12,15 +12,17 @@ import {
 } from './ui/schale.js';
 import { listeVerdrahten, zeichneListe } from './ui/liste.js';
 import { katalogVerdrahten, zeichneKatalog, synchronisiereKacheln } from './ui/katalog.js';
+import { wegVerdrahten, zeichneWeg } from './ui/weg.js';
 import { mehrVerdrahten, zeichneMehr } from './ui/mehr.js';
 import { qrAusAdresseUebernehmen } from './ui/teilen.js';
 import { initPwaUpdate } from './pwa-update.js';
+import { farbweltVerdrahten } from './farbwelt.js';
 
 /* Welcher Bildschirm ist gegenüber dem Zustand veraltet? Ein Bereich, den
    niemand ansieht, wird nicht gezeichnet – er merkt sich nur, dass er es
    nachholen muss. Das ist der Unterschied zwischen „flüssig" und „hakt beim
    Abhaken", sobald der Katalog 480 Kacheln hat. */
-const veraltet = { liste: true, katalog: true, mehr: true };
+const veraltet = { liste: true, katalog: true, weg: true, mehr: true };
 let letzterTag = null;
 let tageswechselZeitgeber = null;
 
@@ -39,6 +41,7 @@ function zeichneWennSichtbar() {
     if (!veraltet[bereich]) return;
     if (bereich === 'liste') zeichneListe();
     else if (bereich === 'katalog') zeichneKatalog();
+    else if (bereich === 'weg') zeichneWeg();
     else if (bereich === 'mehr') zeichneMehr();
     veraltet[bereich] = false;
 }
@@ -93,9 +96,11 @@ function tageswechselVerdrahten() {
 }
 
 async function los() {
+    farbweltVerdrahten();
     schaleVerdrahten();
     listeVerdrahten();
     katalogVerdrahten();
+    wegVerdrahten();
     mehrVerdrahten();
 
     beiBereichswechsel(() => queueMicrotask(zeichneWennSichtbar));
@@ -133,10 +138,10 @@ async function los() {
 }
 
 los().catch((fehler) => {
-    console.error('[Foxi] Start fehlgeschlagen', fehler);
+    console.error('[EinkaufsFuchs] Start fehlgeschlagen', fehler);
     const inhalt = document.getElementById('liste-inhalt');
     if (inhalt) {
-        inhalt.textContent = 'Foxi konnte nicht starten. Bitte die Seite neu laden.';
+        inhalt.textContent = 'EinkaufsFuchs konnte nicht starten. Bitte die Seite neu laden.';
     }
 });
 

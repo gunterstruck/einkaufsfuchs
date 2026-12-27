@@ -1,34 +1,17 @@
 /**
  * Alle sichtbaren Texte an einem Ort.
  *
- * Foxi spricht Deutsch. Eine Übersetzung ist heute nicht gebaut – aber sie
- * soll später keine Suche durch dreißig Dateien werden. Deshalb steht hier
- * jeder Satz, den ein Mensch zu sehen bekommt, und nirgendwo sonst.
- *
- * Zwei Ausnahmen, bewusst: „EinkaufsFuchs" und „Foxi" werden nicht übersetzt.
- * Der Name ist der Name.
+ * EinkaufsFuchs spricht Deutsch. Eine Übersetzung (z. B. international als
+ * „BuyFuchs“) soll später keine Suche durch dreißig Dateien werden. Deshalb
+ * steht hier jeder Satz, den ein Mensch zu sehen bekommt, und nirgendwo sonst.
  */
 
 export const SPRACHE = 'de';
 
 const DE = {
-    /**
-     * Zwei Namen für dieselbe App – und eine Regel, wann welcher gilt.
-     *
-     * `name` steht dort, wo die App sich vorstellt: Fenstertitel,
-     * Startbildschirm-Eintrag, Fußzeile, weitergegebene Texte. Er stellt sie
-     * neben TourFuchs und SoundFuchs, wo sie hingehört.
-     *
-     * `kurz` steht dort, wo sie benutzt wird. „Hol das mal in Foxi rein"
-     * sagt sich leichter als das Kompositum, und in einer Kopfzeile von
-     * 360 px konkurriert er nicht mit dem Tiefenschalter.
-     *
-     * `anspruch` gehört nur zur Kurzform: Neben „EinkaufsFuchs" wäre
-     * „Einkauf" eine Wiederholung.
-     */
     app: {
         name: 'EinkaufsFuchs',
-        kurz: 'Foxi',
+        kurz: 'EinkaufsFuchs',
         anspruch: 'Einkauf',
         titel: 'EinkaufsFuchs – Einkaufsliste'
     },
@@ -39,15 +22,13 @@ const DE = {
         beschriftung: 'Ansichtstiefe wählen',
         hinweis: 'Basis zeigt nur Liste und Katalog · Experte blendet zusätzliche Angaben ein',
         gewechseltZuBasis: 'Basis. Nichts geht verloren – es wird nur weniger angezeigt.',
-        /* Der Satz nennt nur, was es schon gibt. Rezepte, Teilen und Statistik
-           kommen dazu, sobald sie gebaut sind – bis dahin verspricht der
-           Schalter sie nicht. */
-        gewechseltZuExperte: 'Experte. Produktwünsche und Fotos sind jetzt da.'
+        gewechseltZuExperte: 'Experte. Produktwünsche, Rezepte und Fotos sind jetzt da.'
     },
 
     bereiche: {
         liste: 'Liste',
         katalog: 'Katalog',
+        weg: 'Weg',
         mehr: 'Mehr',
         beschriftung: 'Bereiche'
     },
@@ -57,6 +38,7 @@ const DE = {
         leerTitel: 'Noch nichts auf der Liste',
         leerText: 'Tipp im Katalog auf eine Kachel – der Artikel steht sofort hier.',
         leerKnopf: 'Zum Katalog',
+        leerWegKnopf: '🧭 Der Weg – so funktioniert’s',
         erledigt: 'Erledigt',
         erledigtAufraeumen: 'Erledigte entfernen',
         erledigteEntfernt: 'Erledigte entfernt',
@@ -65,8 +47,6 @@ const DE = {
         entfernt: (name) => `${name} entfernt`,
         offeneAnzahl: (n) => (n === 1 ? '1 Artikel offen' : `${n} Artikel offen`),
         artikelEntfernen: 'Von der Liste nehmen',
-        /* Für Vorlesehilfen: Die Zeile ist ein Knopf, und was er tut, hängt
-           davon ab, ob der Artikel schon abgehakt ist. */
         stimmeOffen: (name) => `${name} – antippen zum Abhaken`,
         stimmeErledigt: (name) => `${name} – erledigt, antippen zum Zurückholen`,
         stimmeMenge: (name) => `Produktwunsch und Foto für ${name}`
@@ -85,24 +65,70 @@ const DE = {
         aufDerListe: 'auf der Liste'
     },
 
+    weg: {
+        eyebrow: 'EinkaufsFuchs · Der Weg',
+        headline: 'Entspannt einkaufen – ganz ohne Cloud.',
+        subline: 'Einmal einrichten, im Laden einhändig abhaken und bei Bedarf per QR-Code teilen. Alles bleibt sicher auf deinem Gerät.',
+        heroCta: '📝 Direkt zur Einkaufsliste',
+        introTitle: 'So funktioniert dein EinkaufsFuchs',
+        introSub: 'Scrolle den Weg entlang – fünf Stationen vom ersten Tipp bis zum fertigen Einkauf.',
+        punktDach: (n) => `Station ${n}`,
+        zielDach: 'Ziel',
+        startLabel: 'Start',
+        schrittVon: (n) => `Station ${n} von 5`,
+        zielLabel: 'Ziel erreicht',
+        zurListe: '📝 Zur Einkaufsliste',
+        zumKatalog: '🧺 Katalog öffnen',
+        schritt1Titel: 'Kacheln antippen statt tippen',
+        schritt1Text: 'Im Katalog warten über 480 alltägliche Artikel als große Kacheln. Ein Tipp legt Milch, Äpfel oder Brot sofort auf deine Liste – bequem mit einer Hand.',
+        karte1Badge: '480+ Artikel lokal',
+        karte1Kacheln: ['🥛 Milch ✓', '🍎 Äpfel ✓', '🥖 Brot', '🧀 Käse'],
+        schritt2Titel: 'Sortiert nach deinem Supermarkt',
+        schritt2Text: 'Deine Liste ordnet sich nach deinem Laufweg im Laden. Nach drei Einkäufen lernt EinkaufsFuchs sogar deine persönliche Reihenfolge – rein lokal auf dem Handy.',
+        karte2Badge: 'Laufweg im Laden',
+        karte2Zeilen: ['1. 🥬 Obst & Gemüse', '2. 🥛 Kühlregal & Milch', '3. 🥖 Backwaren'],
+        schritt3Titel: 'Basis für Ruhe, Experte für Details',
+        schritt3Text: 'Oben rechts wechselst du jederzeit: „Basis“ hält im Laden alles schlank. „Experte“ öffnet Produktwünsche, eigene Fotos, Rezepte und Favoriten.',
+        karte3Chips: ['Rezepte', 'Produktfotos', 'Wiederkauf-Takt'],
+        schritt4Titel: 'Teilen per QR-Code – ohne Server',
+        schritt4Text: 'Einer plant, der andere kauft ein: Kamera auf den QR-Code halten oder Link senden. Fotos, Ort und Kaufhistorie bleiben dabei immer privat bei dir.',
+        karte4Badge: 'Direkt von Gerät zu Gerät',
+        karte4Chips: ['Kein Konto', 'Keine Cloud', '100 % offline'],
+        schritt5Titel: 'Wochenangebote & alles griffbereit',
+        schritt5Text: 'Auf Wunsch prüfst du mit deinem eigenen KI-Assistenten aktuelle Angebote deiner Märkte – und siehst passende Treffer direkt neben jedem Artikel.',
+        karte5Zeilen: [
+            '🧺 Über 480 Artikel & eigene Rezepte',
+            '📱 Einhändig & offline im Supermarkt',
+            '🛡️ Streng lokal · Zero Tracking'
+        ]
+    },
+
     mehr: {
-        updateHinweis: 'Neue Fassungen werden vorbereitet und nach dem Schließen aller Foxi-Fenster aktiviert. Laufende Eingaben werden nicht durch Updates unterbrochen.',
+        updateHinweis: 'Neue Fassungen werden vorbereitet und nach dem Schließen aller EinkaufsFuchs-Fenster aktiviert. Laufende Eingaben werden nicht durch Updates unterbrochen.',
         titel: 'Mehr',
         ueberTitel: 'Über EinkaufsFuchs',
         ueberText:
-            'EinkaufsFuchs – kurz Foxi – ist eine Einkaufsliste für den Haushalt. ' +
+            'EinkaufsFuchs ist deine Einkaufsliste für Haushalt, Familie und WG. ' +
             'Alles, was du eingibst, bleibt auf diesem Gerät: kein Konto, kein Login, ' +
-            'keine Cloud, keine Werbung, keine Auswertung. Foxi funktioniert ohne Internet.',
+            'keine Cloud, keine Werbung, keine Auswertung. EinkaufsFuchs funktioniert komplett ohne Internet.',
         datenTitel: 'Deine Daten',
         listeLeeren: 'Liste leeren',
         listeLeerenFrage: 'Alle Artikel von der Liste nehmen?',
         listeGeleert: 'Liste ist leer',
-        allesZuruecksetzen: 'Foxi zurücksetzen',
+        allesZuruecksetzen: 'EinkaufsFuchs zurücksetzen',
         allesZuruecksetzenFrage:
             'Liste, Kaufhistorie und eigene Artikel löschen und den Katalog neu aufsetzen?',
-        allesZurueckgesetzt: 'Foxi ist zurückgesetzt',
+        allesZurueckgesetzt: 'EinkaufsFuchs ist zurückgesetzt',
         version: (v) => `Version ${v}`,
-        lizenz: 'MIT-Lizenz · frei zu benutzen und weiterzugeben'
+        lizenz: 'MIT-Lizenz · frei zu benutzen und weiterzugeben',
+        datenschutzLink: 'Datenschutz'
+    },
+
+    farbwelt: {
+        pastel: 'Pastell-Tag',
+        night: 'Sternennacht',
+        meldung: (name) => `Farbwelt: ${name}`,
+        beschriftung: (name) => `Farbwelt wechseln (aktuell ${name})`
     },
 
     rezepte: {
@@ -139,7 +165,7 @@ const DE = {
     teilen: {
         titel: 'Teilen und Sichern',
         erklaerung:
-            'Foxi verschickt nichts von selbst. Die Liste wird zu einer Datei, ' +
+            'EinkaufsFuchs verschickt nichts von selbst. Die Liste wird zu einer Datei, ' +
             'und du entscheidest, wohin sie geht.',
         alsDatei: 'Liste als Datei teilen',
         alsText: 'Liste als Text kopieren',
@@ -160,12 +186,6 @@ const DE = {
             n === 1 ? '1 Stammartikel in der Zwischenablage' : `${n} Stammartikel in der Zwischenablage`
     },
 
-    /**
-     * Der QR-Code: Bildschirm zeigt, Kamera liest.
-     *
-     * Die Texte sagen ausdrücklich, was **nicht** mitfährt. Wer eine Liste
-     * weitergibt, soll wissen, was er weitergibt – und was nicht.
-     */
     qr: {
         knopf: 'Liste an ein anderes Gerät',
         titel: 'Liste an ein anderes Gerät',
@@ -173,15 +193,9 @@ const DE = {
             'Im selben Raum: Halte die Kamera des anderen Geräts darauf – die gewöhnliche ' +
             'Kamera-App genügt. Unterwegs: Schick denselben Inhalt als Link.',
         ohneFotos: 'Fotos, Kaufhistorie und dein Ort fahren nicht mit.',
-
-        /* Der Link ist dieselbe Adresse, die im Bild steckt. */
         linkSenden: 'Als Link senden',
         linkKopiert: 'Link in der Zwischenablage',
-        /* Der wichtigste Satz auf dieser Seite: Ein angetippter Link in einer
-           Nachricht öffnet den eingebauten Browser des Messengers, und der
-           hat seinen eigenen Speicher. Dort übernommen, ist die Liste in der
-           richtigen Foxi nicht angekommen. */
-        linkGegenseite: 'Am anderen Ende: Link kopieren, die eigene Foxi öffnen, „Link einfügen".',
+        linkGegenseite: 'Am anderen Ende: Link kopieren, den eigenen EinkaufsFuchs öffnen, „Link einfügen".',
         linkEinfuegen: 'Link einfügen',
         linkTitel: 'Link einfügen',
         linkPlatzhalter: 'https://…#lz=…',
@@ -194,9 +208,6 @@ const DE = {
         zuLang: 'Diese Liste ist zu lang für einen QR-Code. Teile sie als Datei.',
         ungueltig: 'Dieser Link enthält keine gültige EinkaufsFuchs-Liste.',
         zuAlt: 'Dieses Gerät ist zu alt für gepackte Codes. Teilt die Liste als Datei.',
-        /* Foxi erzeugt heute immer einen einzigen Code. Die Teilmarke steht
-           trotzdem im Format – und dieser Satz für den Tag, an dem ein
-           anderer Stand zwei Codes schickt. */
         mehrteilig: 'Dieser Code gehört zu einer mehrteiligen Liste. Diese Fassung liest nur einteilige.'
     },
 
@@ -205,7 +216,7 @@ const DE = {
         erklaerung:
             'Nur für die Texte, die du selbst weitergibst: Steht hier eine Postleitzahl, ' +
             'trägt sie der kopierte Text mit – dann weiß das Gegenüber, um welche Läden es geht. ' +
-            'Foxi selbst fragt damit nichts ab und schickt nichts weg.',
+            'EinkaufsFuchs selbst fragt damit nichts ab und schickt nichts weg.',
         platzhalter: 'z. B. 45136 Essen',
         beschriftung: 'Postleitzahl und Ort',
         gemerkt: 'Ort gemerkt',
@@ -216,10 +227,11 @@ const DE = {
         exportieren: 'Alles auf diesem Gerät sichern',
         wiederherstellen: 'Vollsicherung wiederherstellen',
         hinweis: 'Eine geteilte Liste ist keine Sicherung. Die Vollsicherung enthält auch Kaufhistorie, Rezepte, Fotos und Einstellungen. Bewahre sie privat auf; sie ist nicht verschlüsselt.',
-        ersetzt: (artikel, liste) => 'Diese Sicherung enthält ' + artikel + ' Artikel und ' + liste + ' Listeneinträge. Sie ersetzt sämtliche lokalen Daten. Sichere deinen bisherigen Stand zuerst und schließe andere Foxi-Fenster.',
+        ersetzt: (artikel, liste) => 'Diese Sicherung enthält ' + artikel + ' Artikel und ' + liste + ' Listeneinträge. Sie ersetzt sämtliche lokalen Daten. Sichere deinen bisherigen Stand zuerst und schließe andere EinkaufsFuchs-Fenster.',
         bestaetigen: 'Lokale Daten durch Sicherung ersetzen',
         fehler: 'Die Sicherung konnte nicht verarbeitet werden. Deine bisherigen Daten bleiben bei fehlgeschlagener Wiederherstellung erhalten.'
     },
+
     austausch: {
         titel: n => 'Änderungen prüfen (' + n + ')',
         vergleich: 'Verglichen mit dem zuletzt von diesem Gerät übernommenen Stand.',
@@ -237,6 +249,7 @@ const DE = {
         uebernehmen: 'Auswahl übernehmen',
         erledigt: n => n + ' Änderungen übernommen'
     },
+
     alltag: {
         wiederTitel: n => 'Diese Woche wieder? (' + n + ')',
         rhythmus: (name, tage, seit) => name + ': ungefähr alle ' + tage + ' Tage gekauft, zuletzt vor ' + seit + ' Tagen.',
@@ -247,31 +260,30 @@ const DE = {
         unbekannterLaden: 'Gespeicherter Laden',
         starten: 'Einkauf starten',
         beenden: 'Einkauf beenden',
-        lernenErklaerung: 'Foxi merkt sich nur hier auf dem Gerät die Reihenfolge beim Abhaken. Nach drei Einkäufen kann es einen Laufweg für diesen Laden vorschlagen.',
+        lernenErklaerung: 'EinkaufsFuchs merkt sich nur hier auf dem Gerät die Reihenfolge beim Abhaken. Nach drei Einkäufen kann er einen Laufweg für diesen Laden vorschlagen.',
         laufwegVorschlag: name => 'Gelernten Laufweg für ' + name + ' verwenden?',
         laufwegMerken: 'Diesen Laufweg merken'
     },
+
     angebote: {
         sonstigerLaden: 'Sonstiger Laden',
         nameUndAdresse: 'Name des Ladens und genaue Adresse',
         eigeneQuelle: 'Offizielle Angebotsseite (optional, https://…)',
         quelleFehler: 'Bitte eine vollständige HTTPS-Adresse ohne Zugangsdaten eingeben.',
-        quellenHinweis: 'Bei sonstigen Läden bitte Name und Adresse angeben. Für den Angebotscheck zusätzlich die offizielle Händlerseite hinterlegen. Foxi prüft das Format und die Quelle, nicht die Preise beim Händler.',
+        quellenHinweis: 'Bei sonstigen Läden bitte Name und Adresse angeben. Für den Angebotscheck zusätzlich die offizielle Händlerseite hinterlegen. EinkaufsFuchs prüft das Format und die Quelle, nicht die Preise beim Händler.',
         titel: 'Wochenangebote mit KI',
         erklaerung:
-            'Foxi erstellt den Rechercheauftrag. Ein KI-Assistent prüft öffentliche Angebotsseiten. ' +
-            'Du übernimmst seine Treffer anschließend wieder in Foxi.',
+            'EinkaufsFuchs erstellt den Rechercheauftrag. Ein KI-Assistent prüft öffentliche Angebotsseiten. ' +
+            'Du übernimmst seine Treffer anschließend wieder in EinkaufsFuchs.',
         einfuehrung:
             'Einmal geführt einrichten – danach genügen im Alltag Auftrag kopieren und Ergebnis übernehmen.',
         datenschutz:
             'Im Auftrag stehen nur dein gespeicherter Ort, aktivierte Märkte und passende Produktwünsche – kein Foto und keine Wohnadresse.',
         gefuehrtEinrichten: 'Geführt einrichten',
         soGehts: 'So funktioniert’s',
-        auftragTitel: 'Foxi-Rechercheauftrag',
+        auftragTitel: 'EinkaufsFuchs-Rechercheauftrag',
         auftragKopieren: 'Rechercheauftrag kopieren',
         auftragKopiert: 'Rechercheauftrag in der Zwischenablage',
-        /* Am Handy der Hauptweg: Teilen-Menü → Claude- oder ChatGPT-App.
-           Siehe `rechercheAuftragSenden` in ui/angebote.js. */
         anAppSenden: 'An KI-App senden',
         auftragGesendet: 'Auftrag übergeben – in der KI-App absenden',
         erneutPruefen: 'Erneut recherchieren',
@@ -281,15 +293,13 @@ const DE = {
         ergebnisPlatzhalter: '{ "typ": "foxi-angebote", … }',
         ergebnisBeschriftung: 'Ergebnis des KI-Recherche-Assistenten',
         uebernehmen: 'Angebote übernehmen',
-        ergebnisUngueltig: 'Das ist kein gültiges Foxi-Angebotsergebnis.',
+        ergebnisUngueltig: 'Das ist kein gültiges EinkaufsFuchs-Angebotsergebnis.',
         ergebnisZuGross: 'Die Ergebnisdatei ist zu groß.',
         ergebnisUebernommen: (n, ausgelassen = 0) =>
             (n === 1 ? '1 aktuelles Angebot übernommen' : `${n} aktuelle Angebote übernommen`) +
             (ausgelassen > 0
                 ? ` · ${ausgelassen} ohne Filiale aus „Meine Märkte“ ausgelassen`
                 : ''),
-        /* Was der Assistent nicht lesen konnte, gehört sichtbar dazu: Sonst
-           hält man „kein Angebot" für „kein Treffer". */
         nichtGelesen: (n) =>
             n === 1 ? '1 Filiale konnte der Assistent nicht lesen' : `${n} Filialen konnte der Assistent nicht lesen`,
         nochKeinErgebnis: 'Noch kein Ergebnis eingelesen.',
@@ -302,7 +312,7 @@ const DE = {
         haendler: 'Händler',
         marktBeschriftung: 'Filiale oder Adresse',
         marktPlatzhalter: 'z. B. Steeler Straße 187, Essen',
-        marktLokal: 'Die Auswahl bleibt in Foxi auf diesem Gerät. Erst du selbst übergibst sie mit dem kopierten Auftrag an eine KI.',
+        marktLokal: 'Die Auswahl bleibt in EinkaufsFuchs auf diesem Gerät. Erst du selbst übergibst sie mit dem kopierten Auftrag an eine KI.',
         marktFehlt: 'Bitte gib die Filiale oder Adresse an.',
         marktGespeichert: 'Markt lokal gespeichert.',
         angeboteAnzeigen: (n) => n === 1 ? '1 Angebot anzeigen' : `${n} Angebote anzeigen`,
@@ -311,8 +321,6 @@ const DE = {
         niedrigsterGrundpreis: 'Niedrigster gefundener Grundpreis',
         gueltigBis: (datum) => `bis ${datum}`,
         quelle: 'Quelle',
-        /* Die Filiale steht immer dabei – „ALDI Nord" allein sagt nicht,
-           in welchen Laden man gehen soll. */
         listenTreffer: (preis, filiale, bis) => `Angebot · ${preis} · ${filiale} · bis ${bis}`,
         listenAlternative: (preis, filiale, bis) => `Alternative · ${preis} · ${filiale} · bis ${bis}`,
         listenMehrere: (n, preis, filiale, bis) => `${n} Angebote · ab ${preis} bei ${filiale} · bis ${bis}`,
@@ -320,10 +328,10 @@ const DE = {
 
         hilfeTitel: 'Wochenangebote mit KI einrichten',
         hilfeIntro:
-            'Ein KI-Recherche-Assistent kann denselben Auftrag regelmäßig ausführen und Foxi ein Ergebnis zum Einlesen zurückgeben.',
+            'Ein KI-Recherche-Assistent kann denselben Auftrag regelmäßig ausführen und EinkaufsFuchs ein Ergebnis zum Einlesen zurückgeben.',
         hilfeDatenschutz:
-            'Erst wenn du den kopierten Auftrag in eine KI einfügst, verlassen die darin sichtbaren Angaben dein Gerät. Foxi überträgt nichts automatisch.',
-        schritt1Titel: 'Auftrag aus Foxi kopieren',
+            'Erst wenn du den kopierten Auftrag in eine KI einfügst, verlassen die darin sichtbaren Angaben dein Gerät. EinkaufsFuchs überträgt nichts automatisch.',
+        schritt1Titel: 'Auftrag aus EinkaufsFuchs kopieren',
         schritt1Text:
             'Der Auftrag enthält Suchregeln, gewünschte Artikel, ausgewählte Märkte und das Rückgabeformat.',
         schritt1TextApp:
@@ -333,9 +341,9 @@ const DE = {
             'Füge den Auftrag in einen Assistenten mit Webrecherche ein. Optional kannst du ihn dort als wöchentliche Aufgabe planen.',
         schritt2TextApp:
             'Nutze einen Assistenten mit Webrecherche und sende den Auftrag dort ab. Optional kannst du ihn als wöchentliche Aufgabe planen. Die Links unten öffnen den Browser, nicht die App – dort bist du womöglich mit einem anderen Konto angemeldet.',
-        schritt3Titel: 'Treffer zurück zu Foxi',
+        schritt3Titel: 'Treffer zurück zu EinkaufsFuchs',
         schritt3Text:
-            'Der Assistent liefert möglichst eine Foxi-Datei. Alternativ kopierst du sein vollständiges Ergebnis und fügst es hier ein.',
+            'Der Assistent liefert möglichst eine EinkaufsFuchs-Datei. Alternativ kopierst du sein vollständiges Ergebnis und fügst es hier ein.',
         imBrowserOeffnen: 'Im Browser öffnen',
         anleitungOeffnen: 'Aufgaben einrichten',
         claudeText: 'Cowork kann wiederkehrende Webrecherchen und Dateien bearbeiten.',
@@ -377,27 +385,14 @@ const DE = {
         fotoLoeschen: 'Foto entfernen',
         fotoFehler: 'Das Foto konnte nicht lokal gespeichert werden.',
         fertig: 'Fertig',
-        /* Nicht „Vorschläge": Der Unterschied ist, woher sie kommen. Foxi rät
-           nicht, es erinnert sich – an das, was beim Abhaken an der Zeile
-           stand. Die Überschrift sagt genau das, sonst stehen da drei Knöpfe
-           ohne Herkunft. */
         gelernte: 'Zuletzt so gekauft',
         gelernteUebernehmen: (text) => `„${text}" übernehmen`
     },
 
-    /**
-     * Das Artikelblatt – aufgeklappt, was in der Zeile nur als Marke steht.
-     *
-     * Erreichbar über den Knopf neben der Zeile, nicht über die Zeile selbst:
-     * Die Karte bleibt ungeteilt das Ziel zum Abhaken. Siehe KONZEPT 4.1.
-     */
     blatt: {
         oeffnen: (name) => `${name} – Details und Angebote`,
         angeboteTitel: (n) => (n === 1 ? '1 Angebot' : `${n} Angebote`),
         keineAngebote: 'Zurzeit kein Angebot für diesen Artikel.',
-        /* „alternative" heißt: ein ähnliches Produkt, nicht das gesuchte.
-           Das muss dastehen – sonst behauptet die App ein Angebot, das es so
-           nicht gibt. */
         alternative: 'Ähnliches Produkt',
         guenstigster: 'günstigster Grundpreis',
         gueltigBis: (datum) => `gültig bis ${datum}`,
@@ -411,7 +406,7 @@ const DE = {
         abbrechen: 'Abbrechen',
         schliessen: 'Schließen',
         rueckgaengig: 'Rückgängig',
-        laedt: 'Foxi startet…'
+        laedt: 'EinkaufsFuchs startet…'
     }
 };
 

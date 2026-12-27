@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d9488">
+    <title>Datenschutzerklärung – EinkaufsFuchs</title>
+    <link rel="icon" href="icons/foxi.svg?v=0.15.1" type="image/svg+xml">
+    <link rel="stylesheet" href="src/styles/datenschutz.css">
+</head>
+<body>
+    <main class="ds-seite">
+        <header class="ds-kopf">
+            <img class="ds-icon" src="icons/foxi.svg?v=0.15.1" alt="" width="44" height="44">
+            <div>
+                <h1>Datenschutzerklärung – EinkaufsFuchs</h1>
+                <p class="ds-meta">Stand: 27. Dezember 2026 · Privates Open-Source-Projekt (MIT-Lizenz)</p>
+            </div>
+        </header>
+
+        <p class="ds-merker">
+            <strong>Der Grundsatz:</strong> Alle Daten bleiben auf deinem Gerät. Kein Konto, kein
+            Login, kein Backend, kein Analytics und keine ausgehenden Anfragen im Normalbetrieb.
+            Die Auslieferung setzt <code>Content-Security-Policy: default-src 'self'</code> – der
+            Browser blockiert fremde Adressen technisch.
+        </p>
+
+        <h2>1. Verantwortlicher</h2>
+        <p>
+            Günter Struck · Essen, Deutschland<br>
+            E-Mail: <a href="mailto:gstruck@online.de">gstruck@online.de</a><br>
+            Impressum &amp; Übersicht:
+            <a href="https://gunterstruck.github.io/impressum.html" rel="noopener noreferrer">gunterstruck.github.io/impressum.html</a>
+        </p>
+
+        <h2>2. Lokale Speicherung auf deinem Gerät</h2>
+        <p>
+            Deine Einkaufsliste, der lernende Katalog, eigene Rezepte, gespeicherte Märkte und
+            deine Farbwelt-Einstellung liegen ausschließlich lokal im Browser (IndexedDB /
+            localStorage). Du kannst alle Daten jederzeit unter <em>Mehr → Alles zurücksetzen</em>
+            vollständig löschen oder als Datei sichern.
+        </p>
+
+        <h2>3. Teilen, QR-Code &amp; Wochenangebote</h2>
+        <ul>
+            <li><strong>QR-Code &amp; Link:</strong> Eine geteilte Einkaufsliste steht nur im URL-Fragment (<code>#…</code>) – Browser übertragen diesen Teil nie an einen Server.</li>
+            <li><strong>Wochenangebote (KI-Brücke):</strong> EinkaufsFuchs ruft selbst keinen KI-Dienst und keinen Händler ab. Erst wenn du den vorbereiteten Auftrag bewusst kopierst und in einen eigenen KI-Assistenten einfügst, verlässt der sichtbare Text dein Gerät.</li>
+            <li><strong>Auslieferung der Web-App:</strong> Beim erstmaligen Laden und bei Updates ruft dein Browser die statischen App-Dateien vom Hosting-Anbieter (Vercel) ab. Danach läuft EinkaufsFuchs vollständig offline aus dem Zwischenspeicher.</li>
+        </ul>
+
+        <h2>4. Rechte &amp; Kontakt</h2>
+        <p>
+            Da keine personenbezogenen Daten zentral erhoben oder gespeichert werden, liegen alle
+            Inhalte direkt unter deiner Kontrolle auf deinem Gerät. Bei Fragen erreichst du mich
+            unter <a href="mailto:gstruck@online.de">gstruck@online.de</a>.
+        </p>
+
+        <p class="ds-zurueck">
+            <a href="./">← Zurück zu EinkaufsFuchs</a>
+        </p>
+    </main>
+</body>
+</html>

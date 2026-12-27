@@ -1,0 +1,100 @@
+/* Eigenständige, CSP-reine Datenschutzerklärung für EinkaufsFuchs (Foxi). */
+:root {
+    --ds-bg: #f8f7ff;
+    --ds-card: #ffffff;
+    --ds-line: #ddd7f5;
+    --ds-ink: #1e2448;
+    --ds-muted: #566085;
+    --ds-primary: #0f766e;
+    --ds-soft: #e6faf6;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ds-bg: #0b1628;
+        --ds-card: #12213a;
+        --ds-line: #273b5d;
+        --ds-ink: #f1f5f9;
+        --ds-muted: #9eb0c9;
+        --ds-primary: #2dd4bf;
+        --ds-soft: #13323a;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--ds-bg);
+    color: var(--ds-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+}
+
+.ds-seite {
+    max-width: 740px;
+    margin: 0 auto;
+    background: var(--ds-card);
+    border: 1px solid var(--ds-line);
+    border-radius: 20px;
+    padding: 26px 24px;
+}
+
+.ds-kopf {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.ds-icon {
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+h1 {
+    margin: 0 0 4px;
+    font-size: 1.45rem;
+    line-height: 1.2;
+    color: var(--ds-primary);
+}
+
+.ds-meta {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ds-muted);
+}
+
+h2 {
+    margin: 1.5em 0 0.45em;
+    font-size: 1.08rem;
+}
+
+.ds-merker {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--ds-soft);
+    border-left: 4px solid var(--ds-primary);
+}
+
+a {
+    color: var(--ds-primary);
+    font-weight: 600;
+}
+
+code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+.ds-zurueck {
+    margin-top: 26px;
+}
+
+.ds-zurueck a {
+    text-decoration: none;
+}
