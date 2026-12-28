@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.16.0-orange)
+![Version](https://img.shields.io/badge/Version-0.17.0-orange)
 
 **Tippen statt Tippen.**
 
@@ -389,6 +389,12 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.17.0
+
+- **Ein Kurzfilm auf „Der Weg“.** „Film ansehen“ führt in gut einer Minute durch Katalog, Suche, Liste, Abhaken, Experte und Teilen. Es ist kein Video: Ein Zeiger bedient die echte App, eine Sprechkarte erklärt jeden Schritt, und die Stimme Thorsten liest vor. Der Film startet nur auf Tipp, lässt sich anhalten und stumm schalten und läuft auch ohne Netz.
+- **Die eigene Liste bleibt unberührt.** Der Film läuft in einem eigenen Seitenaufruf (`./?film=1`) mit Beispieldaten im Speicher; die Datenbank wird dabei nicht einmal geöffnet.
+- **Stimme neu aufnehmen:** Die Sätze stehen in `src/texte.js` unter `film.saetze`. Nach einer Änderung `node tools/stimme.mjs` ausführen (Anleitung und Lizenz in `docs/STIMME.md`). Ein Test schlägt an, wenn Text und Aufnahme auseinanderlaufen.
+
 ## Neu in 0.16.0
 
 - **Derselbe Himmel wie bei den Geschwistern.** Tagsüber liegen bunte Pastellpunkte, Sternchen und ein paar kleine Luftballons hinter der App, nachts Sterne und selten eine Sternschnuppe. Kacheln und Listenzeilen bleiben deckend: Im Laden zählt das Erkennen. Unter „Mehr“ lässt sich die Bewegung ausschalten.
@@ -440,7 +446,7 @@ in den normalen Listenexport aufgenommen.
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.16.0):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.17.0):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis

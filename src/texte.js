@@ -70,6 +70,7 @@ const DE = {
         headline: 'Entspannt einkaufen – ganz ohne Cloud.',
         subline: 'Einmal einrichten, im Laden einhändig abhaken und bei Bedarf per QR-Code teilen. Alles bleibt sicher auf deinem Gerät.',
         heroCta: '📝 Direkt zur Einkaufsliste',
+        filmKnopf: '🎬 Film ansehen (1 Minute)',
         introTitle: 'So funktioniert dein EinkaufsFuchs',
         introSub: 'Scrolle den Weg entlang – fünf Stationen vom ersten Tipp bis zum fertigen Einkauf.',
         punktDach: (n) => `Station ${n}`,
@@ -122,6 +123,42 @@ const DE = {
         version: (v) => `Version ${v}`,
         lizenz: 'MIT-Lizenz · frei zu benutzen und weiterzugeben',
         datenschutzLink: 'Datenschutz'
+    },
+
+    /* Der Kurzfilm. Jeder Satz unter `saetze` ist zugleich der Sprechertext:
+       Wer ihn ändert, muss ihn mit `node tools/stimme.mjs` neu aufnehmen –
+       ein Test vergleicht Text und Aufnahme. */
+    film: {
+        titel: 'So funktioniert EinkaufsFuchs',
+        kopf: '🎬 Beispielliste',
+        startText: 'Ein kurzer Film mit Ton, gut eine Minute. Deine eigene Liste bleibt dabei unberührt.',
+        starten: '▶ Film starten',
+        ohneTon: 'Ohne Ton ansehen',
+        zurApp: 'Zurück zur App',
+        pause: 'Film anhalten',
+        weiter: 'Film fortsetzen',
+        beenden: 'Film beenden',
+        stimmeAus: 'Stimme ausschalten',
+        stimmeAn: 'Stimme einschalten',
+        schlussTitel: 'Jetzt bist du dran',
+        schlussText: 'Der Film lief mit Beispielen. Deine eigene Liste ist unverändert.',
+        selbst: '📝 Zu meiner Einkaufsliste',
+        nochmal: '↺ Noch einmal ansehen',
+        fehlerTitel: 'Der Film ist hängen geblieben',
+        fehlerText: 'Deine eigene Liste ist unverändert. Versuch es noch einmal oder leg direkt los.',
+        stimmeQuelle: 'Stimme: Thorsten-Voice (CC0), mit Piper künstlich erzeugt',
+        saetze: {
+            start: 'Willkommen beim EinkaufsFuchs! In gut einer Minute zeige ich dir, wie er funktioniert.',
+            kacheln: 'Tippe im Katalog an, was du brauchst. Ein Tipp, und der Artikel steht auf deiner Liste.',
+            suche: 'Über 480 Artikel sind schon da. Am schnellsten findest du sie mit der Suche.',
+            liste: 'Deine Liste ist nach Abteilungen sortiert: erst das Obst, dann Brot, dann Milch. So läufst du keinen Weg doppelt.',
+            abhaken: 'Im Laden hakst du mit einem Tipp ab. Vertippt? Noch ein Tipp, und der Artikel ist wieder da.',
+            lernen: 'Dabei lernt der Fuchs mit: Was du oft kaufst, steht nach ein paar Einkäufen ganz oben.',
+            experte: 'Für den Alltag reicht Basis. Unter Experte findest du mehr, zum Beispiel Rezepte und Produktfotos.',
+            teilen: 'Jemand anderes geht einkaufen? Dann zeig den QR-Code: abscannen, übernehmen, fertig.',
+            privat: 'Und alles bleibt auf deinem Gerät: kein Konto, keine Werbung, keine Cloud.',
+            ende: 'Das war schon alles. Viel Spaß beim Einkaufen!'
+        }
     },
 
     farbwelt: {

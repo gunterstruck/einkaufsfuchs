@@ -9,9 +9,10 @@
 
 import { t } from '../texte.js';
 import { zeigeBereich, beiBereichswechsel } from './schale.js';
+import { FILM_ADRESSE } from '../film/modus.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICON_HREF = 'icons/foxi.svg?v=0.16.0';
+const ICON_HREF = 'icons/foxi.svg?v=0.17.0';
 
 let behaelter = null;
 let scrollBereich = null;
@@ -311,7 +312,10 @@ function aufbauen() {
     const heroBtn = el('button', 'ef-weg-hero-btn', t('weg.heroCta'));
     heroBtn.type = 'button';
     heroBtn.addEventListener('click', () => zeigeBereich('liste'));
-    heroActions.append(heroBtn);
+    const filmBtn = el('button', 'ef-weg-film-btn', t('weg.filmKnopf'));
+    filmBtn.type = 'button';
+    filmBtn.addEventListener('click', () => window.location.assign(FILM_ADRESSE));
+    heroActions.append(heroBtn, filmBtn);
     hero.append(heroActions);
     stage.append(hero);
 

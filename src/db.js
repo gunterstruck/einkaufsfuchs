@@ -11,6 +11,9 @@
  * gezeigt hat.
  */
 
+import { istFilm } from './film/modus.js';
+import { filmSpeicher } from './film/speicher.js';
+
 /* Der Datenbankname bleibt `foxi`, obwohl die App inzwischen
    EinkaufsFuchs heißt. Ein neuer Name wäre eine neue, leere Datenbank –
    jede bestehende Installation verlöre Liste, Kaufhistorie und eigene
@@ -28,10 +31,25 @@ export const SPEICHER = {
     BILDER: 'bilder'
 };
 
+/* Im Kurzfilm steht hier ein flüchtiger Speicher. Die echte Datenbank bleibt
+   dann zu: `oeffne()` verweigert sich, statt sich auf jeden einzelnen
+   Zugriff weiter unten zu verlassen. */
+const film = istFilm()
+    ? filmSpeicher({
+        [SPEICHER.ARTIKEL]: 'id', [SPEICHER.LISTE]: 'artikelId', [SPEICHER.KATEGORIEN]: 'id',
+        [SPEICHER.REZEPTE]: 'id', [SPEICHER.EINSTELLUNGEN]: 'schluessel', [SPEICHER.BILDER]: 'artikelId'
+    })
+    : null;
+
+function filmSperre() {
+    return Promise.reject(new Error('Im Film bleibt die Datenbank geschlossen'));
+}
+
 let verbindung = null;
 let verbindungLaeuft = null;
 
 export function oeffne() {
+    if (film) return filmSperre();
     if (verbindung) return Promise.resolve(verbindung);
     /* Mehrere gleichzeitige Erstaufrufe teilen sich eine Anfrage. Ohne das
        öffnete jeder seine eigene Verbindung; alle bis auf die zuletzt
@@ -88,6 +106,7 @@ export function oeffne() {
 }
 
 async function transaktion(speicher, modus, arbeit) {
+    if (film) return arbeit(film);
     const db = await oeffne();
     return new Promise((erfuellen, ablehnen) => {
         const tx = db.transaction(speicher, modus);
@@ -108,11 +127,13 @@ function alsVersprechen(anfrage) {
 }
 
 export async function alle(speicher) {
+    if (film) return film.alle(speicher);
     const db = await oeffne();
     return alsVersprechen(db.transaction(speicher, 'readonly').objectStore(speicher).getAll());
 }
 
 export async function hole(speicher, schluessel) {
+    if (film) return film.hole(speicher, schluessel);
     const db = await oeffne();
     return alsVersprechen(db.transaction(speicher, 'readonly').objectStore(speicher).get(schluessel));
 }
@@ -151,6 +172,7 @@ export function leere(speicher) {
 
 /** Nur für „Foxi zurücksetzen". Löscht die Datenbank vollständig. */
 export function loescheDatenbank() {
+    if (film) return filmSperre();
     if (verbindung) { verbindung.close(); verbindung = null; }
     verbindungLaeuft = null;
     return new Promise((erfuellen, ablehnen) => {

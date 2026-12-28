@@ -26,6 +26,7 @@ const TYPEN = {
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
     '.ico': 'image/x-icon',
+    '.mp3': 'audio/mpeg',
     '.txt': 'text/plain; charset=utf-8'
 };
 

@@ -965,6 +965,43 @@ await seite.locator('.ort-feld').scrollIntoViewIfNeeded();
 await seite.waitForTimeout(150);
 await seite.screenshot({ path: join(bilder, '12-ort-und-teilen.png') });
 
+/* ── Der Kurzfilm ───────────────────────────────────────────────────────────
+
+   Geprüft wird vor allem, was er NICHT tut: die echte Liste anfassen. */
+const datenbank = (fenster) => fenster.evaluate(() => new Promise((erfuellen, ablehnen) => {
+    const anfrage = indexedDB.open('foxi');
+    anfrage.onerror = () => ablehnen(anfrage.error);
+    anfrage.onsuccess = () => {
+        const db = anfrage.result;
+        const namen = [...db.objectStoreNames];
+        const tx = db.transaction(namen);
+        const inhalt = {};
+        for (const name of namen) {
+            tx.objectStore(name).getAll().onsuccess = (e) => { inhalt[name] = e.target.result; };
+        }
+        tx.oncomplete = () => { db.close(); erfuellen(JSON.stringify(inhalt)); };
+    };
+}));
+await seite.locator('#tab-weg').tap();
+const vorDemFilm = await datenbank(seite);
+await seite.locator('.ef-weg-film-btn').tap();
+await seite.waitForSelector('.film-karte, .film-auflage');
+if (await seite.locator('.film-auflage').count()) await seite.locator('.film-auflage .primary').tap();
+await seite.waitForSelector('.film-karte[data-szene="kacheln"]', { timeout: 15000 });
+await seite.locator('.film-schild').tap({ position: { x: 20, y: 300 } });
+pruefe(await seite.locator('.film-karte.steht').count() === 1, 'Ein Tipp ins Bild hält den Film an');
+await seite.waitForTimeout(700);
+pruefe(await seite.locator('.film-karte[data-szene="kacheln"]').count() === 1, 'Angehalten bleibt er stehen');
+await seite.locator('.film-karte .film-knopf').nth(1).tap();
+await seite.waitForSelector('.film-karte[data-szene="suche"]', { timeout: 15000 });
+pruefe(await seite.locator('.kachel[data-artikel-id="aepfel"].ist-drauf').count() > 0,
+    'Der Film legt vor aller Augen Artikel auf die Beispielliste');
+await seite.locator('.film-beenden').tap();
+await seite.waitForSelector('.film-karte', { state: 'detached' });
+await seite.waitForSelector('#liste-inhalt > *');
+pruefe(!seite.url().includes('film') && await datenbank(seite) === vorDemFilm,
+    'Nach dem Abbruch ist die echte Datenbank Zeichen für Zeichen unverändert');
+
 /* ── Der volle Name auf dem breiten Schirm ──────────────────────────────── */
 await seite.setViewportSize({ width: 768, height: 900 });
 await seite.waitForTimeout(200);

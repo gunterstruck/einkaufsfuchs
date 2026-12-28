@@ -18,6 +18,7 @@ import { qrAusAdresseUebernehmen } from './ui/teilen.js';
 import { initPwaUpdate } from './pwa-update.js';
 import { farbweltVerdrahten } from './farbwelt.js';
 import { himmelAufziehen } from './himmel.js';
+import { istFilm } from './film/modus.js';
 
 /* Welcher Bildschirm ist gegenüber dem Zustand veraltet? Ein Bereich, den
    niemand ansieht, wird nicht gezeichnet – er merkt sich nur, dass er es
@@ -130,6 +131,14 @@ async function los() {
     zeichneWennSichtbar();
     tageswechselVerdrahten();
 
+    /* Der Kurzfilm bedient ab hier die App – mit Beispieldaten (siehe
+       film/modus.js). Eine gescannte Liste gehört nicht in ihn hinein. */
+    if (istFilm()) {
+        const { filmStarten } = await import('./film/film.js');
+        await filmStarten();
+        return;
+    }
+
     /* Eine gescannte Liste steht im Anker der Adresse. Erst hier, nach dem
        Laden des eigenen Zustands – der Zusammenführungs-Dialog muss ja
        zeigen können, was sich gegenüber der vorhandenen Liste ändert.
@@ -149,4 +158,4 @@ los().catch((fehler) => {
 
 /* Über `file://` läuft Foxi weiterhin ohne Service Worker. Unter HTTP(S)
    übernimmt dieses Modul Offline-Speicher und den vollständigen Updateweg. */
-initPwaUpdate();
+if (!istFilm()) initPwaUpdate();

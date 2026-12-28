@@ -9,7 +9,7 @@
  * So bleiben Eingaben und die laufende App-Schale bei einem Update erhalten.
  */
 
-const CACHE = 'einkaufsfuchs-v0.16.0';
+const CACHE = 'einkaufsfuchs-v0.17.0';
 
 const SCHALE = [
     './',
@@ -23,10 +23,15 @@ const SCHALE = [
     'src/styles/himmel.css',
     'src/styles/foxi.css',
     'src/styles/weg.css',
+    'src/styles/film.css',
     'src/app.js',
     'src/theme-boot.js',
     'src/farbwelt.js',
     'src/himmel.js',
+    'src/film/modus.js',
+    'src/film/speicher.js',
+    'src/film/uhr.js',
+    'src/film/film.js',
     'src/pwa-update.js',
     'src/texte.js',
     'src/logik.js',
@@ -49,13 +54,24 @@ const SCHALE = [
     'src/ui/artikelblatt.js',
     'src/daten/katalog.json',
     'src/daten/rezepte.json',
-    'favicon.ico?v=0.16.0',
-    'icons/foxi.svg?v=0.16.0',
-    'icons/favicon-64.png?v=0.16.0',
-    'icons/icon-192.png?v=0.16.0',
-    'icons/icon-512.png?v=0.16.0',
-    'icons/maskable-512.png?v=0.16.0',
-    'icons/apple-touch-icon.png?v=0.16.0'
+    'audio/film/bereit.mp3',
+    'audio/film/start.mp3',
+    'audio/film/kacheln.mp3',
+    'audio/film/suche.mp3',
+    'audio/film/liste.mp3',
+    'audio/film/abhaken.mp3',
+    'audio/film/lernen.mp3',
+    'audio/film/experte.mp3',
+    'audio/film/teilen.mp3',
+    'audio/film/privat.mp3',
+    'audio/film/ende.mp3',
+    'favicon.ico?v=0.17.0',
+    'icons/foxi.svg?v=0.17.0',
+    'icons/favicon-64.png?v=0.17.0',
+    'icons/icon-192.png?v=0.17.0',
+    'icons/icon-512.png?v=0.17.0',
+    'icons/maskable-512.png?v=0.17.0',
+    'icons/apple-touch-icon.png?v=0.17.0'
 ];
 
 self.addEventListener('install', (ereignis) => {
@@ -126,13 +142,38 @@ async function ausSpeicherOderNetz(ereignis) {
     const anfrage = ereignis.request;
     const cache = await caches.open(CACHE);
     const treffer = await cache.match(anfrage);
-    if (treffer) return treffer;
+    if (treffer) return anfrage.headers.has('range') ? ausschnitt(anfrage, treffer) : treffer;
 
     const antwort = await fetch(anfrage);
-    if (antwort && antwort.ok && antwort.type === 'basic') {
+    /* Ein Ausschnitt (206) ist keine vollständige Datei und gehört nicht in den Speicher. */
+    if (antwort && antwort.status === 200 && antwort.type === 'basic') {
         sichere(ereignis, cache, anfrage, antwort.clone());
     }
     return antwort;
+}
+
+/**
+ * Safari holt Ton stückweise und spielt nichts ab, wenn auf eine solche
+ * Anfrage die ganze Datei kommt. Also wird der gewünschte Teil aus der
+ * gespeicherten Aufnahme geschnitten.
+ */
+async function ausschnitt(anfrage, treffer) {
+    const daten = await treffer.arrayBuffer();
+    const [, von, bis] = /^bytes=(\d*)-(\d*)$/.exec(anfrage.headers.get('range')) || [];
+    const anfang = von ? Number(von) : Math.max(0, daten.byteLength - Number(bis || 0));
+    const ende = von && bis ? Math.min(Number(bis), daten.byteLength - 1) : daten.byteLength - 1;
+    if (anfang > ende) {
+        return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${daten.byteLength}` } });
+    }
+    return new Response(daten.slice(anfang, ende + 1), {
+        status: 206,
+        headers: {
+            'Content-Type': treffer.headers.get('Content-Type') || 'audio/mpeg',
+            'Content-Range': `bytes ${anfang}-${ende}/${daten.byteLength}`,
+            'Content-Length': String(ende - anfang + 1),
+            'Accept-Ranges': 'bytes'
+        }
+    });
 }
 
 /**
