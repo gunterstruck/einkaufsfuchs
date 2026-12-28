@@ -731,11 +731,18 @@ function fusszeile() {
     const dsLink = document.createElement('a');
     dsLink.href = 'datenschutz.html';
     dsLink.textContent = t('mehr.datenschutzLink');
+    const familieLink = document.createElement('a');
+    familieLink.href = 'https://gunterstruck.github.io/';
+    familieLink.target = '_blank';
+    familieLink.rel = 'noopener';
+    familieLink.textContent = t('mehr.familieLink');
     fuss.append(
         document.createTextNode(`${t('app.name')} · ${t('mehr.version', VERSION)} · `),
         dsLink,
         document.createElement('br'),
-        document.createTextNode(t('mehr.lizenz'))
+        document.createTextNode(t('mehr.lizenz')),
+        document.createElement('br'),
+        familieLink
     );
     return fuss;
 }

@@ -122,7 +122,8 @@ const DE = {
         allesZurueckgesetzt: 'EinkaufsFuchs ist zurückgesetzt',
         version: (v) => `Version ${v}`,
         lizenz: 'MIT-Lizenz · frei zu benutzen und weiterzugeben',
-        datenschutzLink: 'Datenschutz'
+        datenschutzLink: 'Datenschutz',
+        familieLink: 'Günter Struck · Fuchs-Familie'
     },
 
     /* Der Kurzfilm. Jeder Satz unter `saetze` ist zugleich der Sprechertext:
