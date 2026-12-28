@@ -11,13 +11,13 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --ds-bg: #0b1628;
-        --ds-card: #12213a;
-        --ds-line: #273b5d;
+        --ds-bg: #0b0a1a;
+        --ds-card: #17152f;
+        --ds-line: #393566;
         --ds-ink: #f1f5f9;
-        --ds-muted: #9eb0c9;
+        --ds-muted: #b3afd4;
         --ds-primary: #2dd4bf;
-        --ds-soft: #13323a;
+        --ds-soft: #173440;
     }
 }
 

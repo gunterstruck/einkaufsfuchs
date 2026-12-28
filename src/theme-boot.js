@@ -10,7 +10,7 @@
                 : 'pastel';
         document.documentElement.dataset.theme = welt;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', welt === 'night' ? '#081326' : '#0d9488');
+        if (meta) meta.setAttribute('content', welt === 'night' ? '#0b0a1a' : '#0d9488');
     } catch (_e) {
         document.documentElement.dataset.theme = 'pastel';
     }

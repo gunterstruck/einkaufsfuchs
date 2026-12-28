@@ -3,6 +3,9 @@
    Geschwungene SVG-Linie von Punkt 1 bis zum Ziel, der EinkaufsFuchs springt
    beim Scrollen von Station zu Station (100 % CSP-konform ohne Inline-Styles),
    unten schwebt immer die Fortschritts- & Aktionsleiste.
+
+   Die Linie läuft von Türkis über Blau nach Violett, wie bei SoundFuchs und
+   KontaktFuchs. Jede Station trägt die Farbe, die der Weg an ihrer Stelle hat.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .bereich-weg {
@@ -18,15 +21,29 @@
     padding-bottom: 16px;
 }
 
+.ef-weg-stage,
+.ef-weg-leiste { --ef-route: #2563eb; }
+.ef-punkt[data-punkt="1"], .ef-weg-punkte button:nth-child(1) { --ef-route: #0f766e; }
+.ef-punkt[data-punkt="2"], .ef-weg-punkte button:nth-child(2) { --ef-route: #1d6fa5; }
+.ef-punkt[data-punkt="4"], .ef-weg-punkte button:nth-child(4) { --ef-route: #4f46e5; }
+.ef-punkt[data-punkt="5"], .ef-weg-punkte button:nth-child(5) { --ef-route: #7c3aed; }
+
+:root[data-theme="night"] .ef-weg-stage,
+:root[data-theme="night"] .ef-weg-leiste { --ef-route: #60a5fa; }
+:root[data-theme="night"] .ef-punkt[data-punkt="1"], :root[data-theme="night"] .ef-weg-punkte button:nth-child(1) { --ef-route: #2dd4bf; }
+:root[data-theme="night"] .ef-punkt[data-punkt="2"], :root[data-theme="night"] .ef-weg-punkte button:nth-child(2) { --ef-route: #38bdf8; }
+:root[data-theme="night"] .ef-punkt[data-punkt="4"], :root[data-theme="night"] .ef-weg-punkte button:nth-child(4) { --ef-route: #818cf8; }
+:root[data-theme="night"] .ef-punkt[data-punkt="5"], :root[data-theme="night"] .ef-weg-punkte button:nth-child(5) { --ef-route: #a78bfa; }
+
 /* ── Hero-Bühne ──────────────────────────────────────────────────────────── */
 .ef-weg-hero {
     position: relative;
     overflow: hidden;
     border-radius: 26px;
     padding: 22px 20px 20px;
-    background: var(--color-surface);
-    border: 1.5px solid var(--color-border);
-    box-shadow: var(--ef-card-shadow);
+    background: var(--ef-glas);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--ef-schein);
 }
 
 .ef-weg-eyebrow {
@@ -35,7 +52,7 @@
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ef-route-ink);
+    color: var(--ef-dach);
 }
 
 .ef-weg-hero h1 {
@@ -44,7 +61,17 @@
     line-height: 1.1;
     font-weight: 850;
     letter-spacing: -0.025em;
-    color: var(--ef-violet);
+    background: var(--ef-verlauf-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@media (forced-colors: active) {
+    .ef-weg-hero h1 {
+        background: none;
+        color: CanvasText;
+    }
 }
 
 .ef-weg-sub {
@@ -69,20 +96,17 @@
     padding: 8px 16px;
     border-radius: 999px;
     border: none;
-    background: var(--color-primary);
+    background: var(--ef-verlauf);
     color: #ffffff;
     font-size: 0.88rem;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+    box-shadow: var(--ef-schein);
 }
 
-:root[data-theme="night"] .ef-weg-hero-btn {
-    color: #062124;
-}
-
-.ef-weg-hero-btn:hover {
-    background: var(--color-primary-dark);
+.ef-weg-hero-btn:hover:not(:disabled) {
+    background: var(--ef-verlauf);
+    filter: brightness(1.08);
 }
 
 /* ── Der geschwungene Pfad ──────────────────────────────────────────────── */
@@ -110,7 +134,8 @@
 
 .ef-weg-linie {
     position: absolute;
-    z-index: 2;
+    /* Hinter Zahlen, Text und Karten: Der Weg führt hin, er deckt nicht zu. */
+    z-index: 0;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -121,14 +146,20 @@
 .ef-weg-rand {
     fill: none;
     stroke: var(--ef-route-halo);
+    stroke-opacity: 0.7;
     stroke-width: 10;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
+/* Die Strichfarbe steht als Attribut in weg.js: `url(#…)` meint dort sicher
+   die Seite und nicht diese Datei. */
+.ef-weg-farbe-a { stop-color: var(--ef-route-a); }
+.ef-weg-farbe-b { stop-color: var(--ef-route-b); }
+.ef-weg-farbe-c { stop-color: var(--ef-route-c); }
+
 .ef-weg-gegangen {
     fill: none;
-    stroke: var(--ef-route);
     stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -136,8 +167,7 @@
 
 .ef-weg-rest {
     fill: none;
-    stroke: var(--ef-route);
-    stroke-opacity: 0.42;
+    stroke-opacity: 0.55;
     stroke-width: 4;
     stroke-linecap: round;
     stroke-dasharray: 0.1 11;
@@ -145,7 +175,7 @@
 
 .ef-weg-fuchs-halo {
     fill: var(--ef-route-halo);
-    stroke: var(--ef-route);
+    stroke: var(--ef-route-a);
     stroke-width: 2.5;
     filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.22));
 }
@@ -168,19 +198,15 @@
     font-weight: 850;
     font-size: 1.1rem;
     background: var(--color-surface);
-    color: var(--ef-route-ink);
+    color: var(--ef-route);
     border: 4px solid var(--ef-route);
-    box-shadow: 0 4px 14px rgba(217, 70, 143, 0.22);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
     transition: background 0.28s ease, color 0.28s ease, transform 0.25s ease;
 }
 
 .ef-marke.erreicht {
     background: var(--ef-route);
-    color: #ffffff;
-}
-
-:root[data-theme="night"] .ef-marke.erreicht {
-    color: #0f172a;
+    color: var(--ef-marke-ink);
 }
 
 .ef-punkt.rechts .ef-marke { right: 14px; }
@@ -202,7 +228,7 @@
     font-weight: 850;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ef-route-ink);
+    color: var(--ef-route);
 }
 
 .ef-punkt h2 {
@@ -248,7 +274,7 @@
 /* ── Illustrierte Stations-Karten ───────────────────────────────────────── */
 .ef-station-card {
     margin-top: 14px;
-    background: var(--color-surface);
+    background: var(--ef-glas);
     border: 1.5px solid var(--color-border);
     border-radius: 22px;
     padding: 14px 15px;
@@ -337,12 +363,8 @@
 }
 
 .ef-mini-switch .ist-aktiv {
-    background: var(--color-primary);
+    background: var(--ef-verlauf);
     color: #ffffff;
-}
-
-:root[data-theme="night"] .ef-mini-switch .ist-aktiv {
-    color: #062124;
 }
 
 .ef-mini-chips {
@@ -385,21 +407,22 @@
     margin-top: 16px;
 }
 
-.ef-btn-warm {
+.ef-btn-haupt {
     min-height: 48px;
     padding: 10px 18px;
     border-radius: 16px;
     border: none;
-    background: var(--ef-warm);
-    color: var(--ef-warm-ink);
+    background: var(--ef-verlauf);
+    color: #ffffff;
     font-size: 0.95rem;
     font-weight: 850;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(201, 93, 10, 0.24);
+    box-shadow: var(--ef-schein);
 }
 
-.ef-btn-warm:hover {
-    background: var(--ef-warm-hover);
+.ef-btn-haupt:hover:not(:disabled) {
+    background: var(--ef-verlauf);
+    filter: brightness(1.08);
 }
 
 .ef-btn-soft {
@@ -447,18 +470,19 @@
     min-height: 46px;
     padding: 0 14px;
     border: none;
-    border-radius: 15px;
-    background: var(--ef-warm);
-    color: var(--ef-warm-ink);
+    border-radius: var(--radius-pill);
+    background: var(--ef-verlauf);
+    color: #ffffff;
     font-size: 0.92rem;
     font-weight: 850;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 6px 14px rgba(201, 93, 10, 0.24);
+    box-shadow: var(--ef-schein);
 }
 
-.ef-weg-leiste-cta:hover {
-    background: var(--ef-warm-hover);
+.ef-weg-leiste-cta:hover:not(:disabled) {
+    background: var(--ef-verlauf);
+    filter: brightness(1.08);
 }
 
 .ef-weg-fortschritt {

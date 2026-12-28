@@ -59,6 +59,12 @@ const kontext = await browser.newContext({
        verdeckte, ob der Text überhaupt stimmt. */
     permissions: ['clipboard-read', 'clipboard-write']
 });
+/* Ein installiertes Chrome bietet unter Windows das Teilen-Menü an, das
+   Chromium von Playwright nicht. Geprüft wird der Weg über die Zwischenablage;
+   ohne diese Festlegung hinge das Ergebnis am Browser des Rechners. */
+await kontext.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'share', { value: undefined, configurable: true });
+});
 const seite = await kontext.newPage();
 
 /* Jede Anfrage mitschreiben. Erwartet werden ausschließlich Adressen der
@@ -82,13 +88,14 @@ await seite.waitForSelector('.leer');
 
 pruefe(await seite.locator('.leer h2').isVisible(), 'Erststart zeigt den leeren Zustand');
 
-/* Die zwei Namen: Auf dem Handy die Kurzform, und der Kopf darf dabei nicht
-   überlaufen – er teilt sich die Zeile mit dem Tiefenschalter. */
-pruefe(await seite.locator('.brand-kurz').isVisible() && !(await seite.locator('.brand-lang').isVisible()),
-    'Auf dem Handy steht „Foxi" in der Kopfzeile');
+/* Der volle Name teilt sich die Zeile mit dem Tiefenschalter und dem
+   Mond/Sonne-Knopf – und darf dabei weder überlaufen noch abgeschnitten sein. */
+pruefe(await seite.locator('.brand-name').textContent() === 'EinkaufsFuchs',
+    'Auf dem Handy steht „EinkaufsFuchs" in der Kopfzeile');
 const kopfPasst = await seite.evaluate(() => {
     const leiste = document.querySelector('.topbar');
-    return leiste.scrollWidth <= leiste.clientWidth + 1;
+    const name = document.querySelector('.brand-name');
+    return leiste.scrollWidth <= leiste.clientWidth + 1 && name.scrollWidth <= name.clientWidth + 1;
 });
 pruefe(kopfPasst, 'Die Kopfzeile läuft nicht über');
 const navigationPasst = await seite.evaluate(() => {
@@ -130,6 +137,35 @@ pruefe(familienDesign.klassisch.status === 200 &&
 pruefe(familienDesign.updateOhneCache === 'none',
     'Der Browser prüft den Service Worker ohne einen alten HTTP-Zwischenspeicher');
 await seite.screenshot({ path: join(bilder, '01-liste-leer.png') });
+
+/* ── Himmel und Farbwelt ────────────────────────────────────────────────── */
+const himmel = () => seite.evaluate(() => {
+    const zeigt = (wahl) => [...document.querySelectorAll(wahl)]
+        .filter((el) => getComputedStyle(el).display !== 'none').length;
+    const basis = getComputedStyle(document.querySelector('.depth-switch .seg.active'));
+    return {
+        welt: document.documentElement.dataset.theme,
+        ballons: zeigt('.fh-balloon'),
+        schweben: document.getAnimations().filter((a) => a.effect.target?.classList.contains('fh-drift')).length,
+        tippbar: getComputedStyle(document.querySelector('.fh-sky')).pointerEvents,
+        basis: `${basis.backgroundImage} ${basis.color}`,
+        knopf: document.getElementById('farbwelt-knopf').textContent
+    };
+});
+await seite.emulateMedia({ reducedMotion: 'reduce' });
+const taghimmel = await himmel();
+pruefe(taghimmel.welt === 'pastel' && taghimmel.ballons === 4 && taghimmel.schweben === 3 && taghimmel.tippbar === 'none',
+    'Der Taghimmel schwebt auch auf ruhig gestellten Geräten und fängt keine Tipps');
+await seite.locator('#farbwelt-knopf').tap();
+const nachthimmel = await himmel();
+pruefe(nachthimmel.welt === 'night' && nachthimmel.ballons === 0 && taghimmel.knopf === '🌙' && nachthimmel.knopf === '☀️',
+    'Der Mond/Sonne-Knopf wechselt in die Nacht');
+pruefe(nachthimmel.basis.includes('linear-gradient') && nachthimmel.basis.endsWith('rgb(255, 255, 255)'),
+    'Der Tiefenschalter bleibt nachts lesbar: Weiß auf dem dunklen Verlauf');
+await seite.locator('#brand-fox').tap();
+pruefe((await himmel()).welt === 'pastel', 'Der Tipp auf den Fuchskopf wechselt weiterhin zurück');
+await seite.emulateMedia({ reducedMotion: null });
+await seite.waitForSelector('#toast', { state: 'hidden' });
 
 /* ── Zwei Tipps ─────────────────────────────────────────────────────────── */
 await seite.locator('#tab-katalog').tap();                       // Tipp 1
@@ -324,7 +360,7 @@ pruefe(await seite.locator('.angebote-hilfe-schritt').count() === 3,
     'Die Einführung erklärt den Ablauf in genau drei Schritten');
 const hilfetext = await seite.locator('.dialog-koerper').textContent();
 pruefe(hilfetext?.includes('Claude Cowork') && hilfetext.includes('ChatGPT') &&
-    hilfetext.includes('Foxi überträgt nichts automatisch'),
+    hilfetext.includes('EinkaufsFuchs überträgt nichts automatisch'),
     'Die Einführung nennt Assistenten und die lokale Datenschutzgrenze');
 await seite.screenshot({ path: join(bilder, '07a-angebote-einfuehrung.png') });
 await seite.locator('.dialog button', { hasText: 'Rechercheauftrag kopieren' }).tap();
@@ -932,8 +968,8 @@ await seite.screenshot({ path: join(bilder, '12-ort-und-teilen.png') });
 /* ── Der volle Name auf dem breiten Schirm ──────────────────────────────── */
 await seite.setViewportSize({ width: 768, height: 900 });
 await seite.waitForTimeout(200);
-pruefe(await seite.locator('.brand-lang').isVisible() && !(await seite.locator('.brand-kurz').isVisible()),
-    'Ab 420 px steht „EinkaufsFuchs" in der Kopfzeile');
+pruefe(await seite.locator('.brand-name').isVisible(),
+    'Auch auf dem breiten Schirm steht „EinkaufsFuchs" in der Kopfzeile');
 const kopfPasstBreit = await seite.evaluate(() => {
     const leiste = document.querySelector('.topbar');
     return leiste.scrollWidth <= leiste.clientWidth + 1;

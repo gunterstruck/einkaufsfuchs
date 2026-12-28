@@ -18,27 +18,45 @@
     --color-text: #1e2448;
     --color-text-muted: #566085;
     --ef-violet: #2e2a5e;
-    --ef-warm: #c95d0a;
-    --ef-warm-hover: #a84b06;
-    --ef-warm-ink: #ffffff;
-    --ef-route: #d9468f;
-    --ef-route-ink: #b8245f;
+    --ef-dach: #6d28d9;
+    /* Die eine Farbsprache der Fuchs-Familie: Türkis → Blau → Violett. Der
+       Verlauf gehört der Haupthandlung und dem Weg, sonst niemandem. */
+    --ef-verlauf: linear-gradient(120deg, #0f766e 0%, #2563eb 52%, #7c3aed 100%);
+    --ef-verlauf-text: var(--ef-verlauf);
+    --ef-schein: 0 0 0 1px rgba(124, 58, 237, 0.14), 0 10px 26px rgba(37, 99, 235, 0.24);
+    /* Petrol für kleine Flächen mit weißer Schrift. Der Leitton #0d9488
+       erreicht mit Weiß nur 3,7 : 1, dieser Ton 5,5 : 1. */
+    --ef-flaeche: #0f766e;
+    --ef-flaeche-ink: #ffffff;
+    --ef-aktiv-rand: #b9aef0;
+    --ef-ring: #b4adda;
+    --ef-glas: rgba(255, 255, 255, 0.86);
+    --ef-spalte: rgba(243, 240, 254, 0.72);
+    --ef-route-a: #0f766e;
+    --ef-route-b: #2563eb;
+    --ef-route-c: #7c3aed;
     --ef-route-halo: #ffffff;
-    --ef-bar-bg: rgba(255, 255, 255, 0.94);
+    --ef-marke-ink: #ffffff;
+    --ef-bar-bg: rgba(255, 255, 255, 0.9);
     --ef-bar-border: rgba(221, 215, 245, 0.95);
-    --ef-card-shadow: 0 8px 24px rgba(46, 42, 94, 0.08);
+    --ef-card-shadow: 0 10px 28px rgba(99, 91, 255, 0.08), 0 2px 8px rgba(30, 36, 72, 0.05);
+    --ef-meldung: #1e2448;
+    --ef-meldung-ink: #ffffff;
+    --ef-meldung-knopf: #5eead4;
 }
 
 :root[data-theme="pastel"] body {
     background-image:
-        radial-gradient(circle at 10% 8%, rgba(229, 219, 255, 0.56) 0%, transparent 45%),
-        radial-gradient(circle at 88% 12%, rgba(255, 224, 186, 0.54) 0%, transparent 44%),
-        radial-gradient(circle at 18% 82%, rgba(200, 247, 234, 0.48) 0%, transparent 46%);
+        radial-gradient(circle at 12% 8%, rgba(229, 219, 255, 0.78) 0%, transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(255, 228, 196, 0.78) 0%, transparent 44%),
+        radial-gradient(circle at 16% 62%, rgba(200, 247, 234, 0.62) 0%, transparent 46%),
+        radial-gradient(circle at 88% 86%, rgba(214, 236, 255, 0.74) 0%, transparent 48%),
+        linear-gradient(180deg, #faf8ff 0%, #f6f9ff 50%, #fffbf4 100%);
 }
 
 :root[data-theme="pastel"] .topbar,
 :root[data-theme="pastel"] .tableiste {
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--ef-bar-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 }
@@ -47,45 +65,55 @@
     color-scheme: dark;
     --color-primary: #2dd4bf;
     --color-primary-dark: #14b8a6;
-    --color-primary-light: #133840;
-    --color-primary-soft: #12323b;
-    --color-bg: #081326;
-    --color-surface: #10203c;
-    --color-surface-2: #172b4d;
-    --color-border: #253d66;
+    --color-primary-light: #1b3b48;
+    --color-primary-soft: #173440;
+    --color-bg: #0b0a1a;
+    --color-surface: #17152f;
+    --color-surface-2: #221f45;
+    --color-border: #393566;
     --color-text: #f1f5f9;
-    --color-text-muted: #a6b7d0;
+    --color-text-muted: #b3afd4;
     --color-danger: #f87171;
     --color-success: #4ade80;
     --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.35);
     --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.45);
     --ef-violet: #f8fafc;
-    --ef-warm: #f59e0b;
-    --ef-warm-hover: #fbbf24;
-    --ef-warm-ink: #0f172a;
-    --ef-route: #f59e0b;
-    --ef-route-ink: #fbbf24;
-    --ef-route-halo: #081326;
-    --ef-bar-bg: rgba(16, 32, 60, 0.94);
-    --ef-bar-border: rgba(37, 61, 102, 0.95);
-    --ef-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    --ef-dach: #c4b5fd;
+    --ef-verlauf: linear-gradient(120deg, #0f766e 0%, #2563eb 48%, #7c3aed 100%);
+    --ef-verlauf-text: linear-gradient(120deg, #2dd4bf 0%, #60a5fa 48%, #a78bfa 100%);
+    --ef-schein: 0 0 0 1px rgba(167, 139, 250, 0.26), 0 10px 32px rgba(99, 102, 241, 0.34);
+    --ef-flaeche: #2dd4bf;
+    --ef-flaeche-ink: #062124;
+    --ef-aktiv-rand: #6a63ad;
+    --ef-ring: #6f69a8;
+    --ef-glas: rgba(24, 22, 52, 0.82);
+    --ef-spalte: rgba(19, 17, 40, 0.72);
+    --ef-route-a: #2dd4bf;
+    --ef-route-b: #60a5fa;
+    --ef-route-c: #a78bfa;
+    --ef-route-halo: #0b0a1a;
+    --ef-marke-ink: #0b0a1a;
+    --ef-bar-bg: rgba(23, 21, 47, 0.9);
+    --ef-bar-border: rgba(57, 53, 102, 0.95);
+    --ef-card-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    --ef-meldung: #f1f5f9;
+    --ef-meldung-ink: #17152f;
+    --ef-meldung-knopf: #0f766e;
 }
 
 :root[data-theme="night"] body {
     background-image:
-        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22) 0%, transparent 46%),
-        radial-gradient(circle at 84% 20%, rgba(45, 212, 191, 0.14) 0%, transparent 42%);
+        radial-gradient(circle at 8% 4%, rgba(45, 212, 191, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(139, 92, 246, 0.26) 0%, transparent 46%),
+        radial-gradient(circle at 50% 96%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
+        linear-gradient(180deg, #0b0a1a 0%, #0f0e26 55%, #0b0a1a 100%);
 }
 
 :root[data-theme="night"] .topbar,
 :root[data-theme="night"] .tableiste {
-    background: rgba(16, 32, 60, 0.92);
+    background: var(--ef-bar-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-}
-
-:root[data-theme="night"] button.primary {
-    color: #062124;
 }
 
 /* Fuchskopf als ruhiger Farbwelt-Schalter */

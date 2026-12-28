@@ -11,7 +11,7 @@ import { t } from '../texte.js';
 import { zeigeBereich, beiBereichswechsel } from './schale.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICON_HREF = 'icons/foxi.svg?v=0.15.1';
+const ICON_HREF = 'icons/foxi.svg?v=0.16.0';
 
 let behaelter = null;
 let scrollBereich = null;
@@ -23,6 +23,7 @@ let restPath = null;
 let randPath = null;
 let gegangenPath = null;
 let clipRect = null;
+let verlaufEl = null;
 let fuchsGruppe = null;
 let punkteEls = [];
 let dotButtons = [];
@@ -144,7 +145,7 @@ function stationBauen({ nr, seite, titel, text, karte, istZiel = false }) {
 
     if (istZiel) {
         const aktionen = el('div', 'ef-ziel-actions');
-        const zurListe = el('button', 'ef-btn-warm', t('weg.zurListe'));
+        const zurListe = el('button', 'ef-btn-haupt', t('weg.zurListe'));
         zurListe.type = 'button';
         zurListe.addEventListener('click', () => zeigeBereich('liste'));
 
@@ -282,6 +283,7 @@ export function aktualisiereWegGeometrie() {
         d += ` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`;
     }
     for (const p of [restPath, randPath, gegangenPath]) p?.setAttribute('d', d);
+    verlaufEl?.setAttribute('y2', String(Math.round(marken[marken.length - 1].y)));
     laufen();
 }
 
@@ -324,13 +326,23 @@ function aufbauen() {
 
     const fuchsClip = svgEl('clipPath', { id: 'ef-fuchs-rund' });
     fuchsClip.append(svgEl('circle', { cx: 0, cy: 0, r: 18 }));
-    defs.append(clip, fuchsClip);
+
+    /* Türkis → Blau → Violett, von der ersten Station bis zum Ziel. */
+    verlaufEl = svgEl('linearGradient', {
+        id: 'ef-weg-verlauf', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 1000
+    });
+    verlaufEl.append(
+        svgEl('stop', { offset: 0, class: 'ef-weg-farbe-a' }),
+        svgEl('stop', { offset: 0.5, class: 'ef-weg-farbe-b' }),
+        svgEl('stop', { offset: 1, class: 'ef-weg-farbe-c' })
+    );
+    defs.append(clip, fuchsClip, verlaufEl);
     svg.append(defs);
 
-    restPath = svgEl('path', { class: 'ef-weg-rest' });
+    restPath = svgEl('path', { class: 'ef-weg-rest', stroke: 'url(#ef-weg-verlauf)' });
     const gegangenGruppe = svgEl('g', { 'clip-path': 'url(#ef-weg-clip)' });
     randPath = svgEl('path', { class: 'ef-weg-rand' });
-    gegangenPath = svgEl('path', { class: 'ef-weg-gegangen' });
+    gegangenPath = svgEl('path', { class: 'ef-weg-gegangen', stroke: 'url(#ef-weg-verlauf)' });
     gegangenGruppe.append(randPath, gegangenPath);
 
     fuchsGruppe = svgEl('g', { class: 'ef-weg-fuchs-gruppe', transform: 'translate(220 18)' });

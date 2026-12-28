@@ -50,6 +50,7 @@ vi.mock('../src/ui/mehr.js', () => ({
    in `tests/qrliste.test.js` und im Durchlauf. */
 vi.mock('../src/ui/teilen.js', () => ({ qrAusAdresseUebernehmen: vi.fn(async () => false) }));
 
+vi.mock('../src/himmel.js', () => ({ himmelAufziehen: vi.fn() }));
 vi.mock('../src/pwa-update.js', () => ({ initPwaUpdate: vi.fn() }));
 
 async function wechsleZu(bereich) {

@@ -9,7 +9,7 @@
  * So bleiben Eingaben und die laufende App-Schale bei einem Update erhalten.
  */
 
-const CACHE = 'einkaufsfuchs-v0.15.1';
+const CACHE = 'einkaufsfuchs-v0.16.0';
 
 const SCHALE = [
     './',
@@ -20,11 +20,13 @@ const SCHALE = [
     'src/styles/farben.css',
     'src/styles/datenschutz.css',
     'src/styles/stamm/base.css',
+    'src/styles/himmel.css',
     'src/styles/foxi.css',
     'src/styles/weg.css',
     'src/app.js',
     'src/theme-boot.js',
     'src/farbwelt.js',
+    'src/himmel.js',
     'src/pwa-update.js',
     'src/texte.js',
     'src/logik.js',
@@ -47,13 +49,13 @@ const SCHALE = [
     'src/ui/artikelblatt.js',
     'src/daten/katalog.json',
     'src/daten/rezepte.json',
-    'favicon.ico?v=0.15.1',
-    'icons/foxi.svg?v=0.15.1',
-    'icons/favicon-64.png?v=0.15.1',
-    'icons/icon-192.png?v=0.15.1',
-    'icons/icon-512.png?v=0.15.1',
-    'icons/maskable-512.png?v=0.15.1',
-    'icons/apple-touch-icon.png?v=0.15.1'
+    'favicon.ico?v=0.16.0',
+    'icons/foxi.svg?v=0.16.0',
+    'icons/favicon-64.png?v=0.16.0',
+    'icons/icon-192.png?v=0.16.0',
+    'icons/icon-512.png?v=0.16.0',
+    'icons/maskable-512.png?v=0.16.0',
+    'icons/apple-touch-icon.png?v=0.16.0'
 ];
 
 self.addEventListener('install', (ereignis) => {

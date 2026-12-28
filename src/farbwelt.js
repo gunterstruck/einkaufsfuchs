@@ -1,7 +1,7 @@
 /**
- * Farbwelt-Wechsler am Fuchskopf – gemeinsames Familienzeichen.
+ * Farbwelt-Wechsler – am Fuchskopf und am Mond/Sonne-Knopf rechts oben.
  *
- * Ein Tipp auf den kleinen EinkaufsFuchs links oben wechselt sanft zwischen
+ * Ein Tipp auf einen von beiden wechselt sanft zwischen
  * „Pastell-Tag“ (hell, freundlich im Supermarkt) und „Sternennacht“ (ruhig
  * abends auf dem Sofa). Beim allerersten Besuch neigt der Fuchs einmal leicht
  * den Kopf als stillen Hinweis.
@@ -42,25 +42,31 @@ export function farbweltSetzen(welt) {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-        meta.setAttribute('content', welt === 'night' ? '#081326' : '#0d9488');
+        meta.setAttribute('content', welt === 'night' ? '#0b0a1a' : '#0d9488');
     }
 }
 
 export function farbweltVerdrahten() {
-    const knopf = document.getElementById('brand-fox');
-    if (!knopf) return;
+    const fuchs = document.getElementById('brand-fox');
+    const schalter = document.getElementById('farbwelt-knopf');
+    const knoepfe = [fuchs, schalter].filter(Boolean);
+    if (knoepfe.length === 0) return;
 
     const beschriften = (welt) => {
         const text = t('farbwelt.beschriftung', farbweltName(welt));
-        knopf.setAttribute('aria-label', text);
-        knopf.setAttribute('title', text);
+        for (const knopf of knoepfe) {
+            knopf.setAttribute('aria-label', text);
+            knopf.setAttribute('title', text);
+        }
+        /* Der Knopf zeigt, wohin er führt – nicht, wo man ist. */
+        if (schalter) schalter.textContent = welt === 'night' ? '☀️' : '🌙';
     };
 
     const start = aktuelleFarbwelt();
     document.documentElement.dataset.theme = start;
     beschriften(start);
 
-    knopf.addEventListener('click', () => {
+    const wechseln = () => {
         const neu = naechsteFarbwelt(aktuelleFarbwelt());
         farbweltSetzen(neu);
         beschriften(neu);
@@ -70,7 +76,8 @@ export function farbweltVerdrahten() {
         } catch {
             /* egal */
         }
-    });
+    };
+    for (const knopf of knoepfe) knopf.addEventListener('click', wechseln);
 
     const reduziert = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
     let gesehen = false;
@@ -79,11 +86,11 @@ export function farbweltVerdrahten() {
     } catch {
         gesehen = false;
     }
-    if (!reduziert && !gesehen) {
+    if (fuchs && !reduziert && !gesehen) {
         window.setTimeout(() => {
             if (document.visibilityState === 'hidden') return;
-            knopf.classList.add('fuchs-neigen');
-            window.setTimeout(() => knopf.classList.remove('fuchs-neigen'), 900);
+            fuchs.classList.add('fuchs-neigen');
+            window.setTimeout(() => fuchs.classList.remove('fuchs-neigen'), 900);
         }, 1500);
     }
 }

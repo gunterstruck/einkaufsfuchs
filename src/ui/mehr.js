@@ -17,6 +17,7 @@ import {
     angebotseinfuehrungErledigt, maerkte, marktSpeichern, marktAktivSetzen, marktLoeschen
 } from '../zustand.js';
 import { melde, zeigeBereich } from './schale.js';
+import { himmelIstAus, himmelSetzen } from '../himmel.js';
 import { zeigeDialog, dialogFeld, dialogZeile, schliesseDialog } from './dialog.js';
 import {
     vollsicherungExportieren, vollsicherungEinlesen, teileAlsDatei, kopiereListeAlsText, kopiereStammartikel, dateiEinlesen,
@@ -112,6 +113,15 @@ function ueberFoxi() {
     const abschnitt = karte(t('mehr.ueberTitel'));
     abschnitt.append(absatz(t('mehr.ueberText')));
     abschnitt.append(absatz(t('mehr.updateHinweis'), 'muted small'));
+    /* Steht bewusst schon in Basis: Der Himmel schwebt auch bei „weniger
+       Bewegung" weiter, also muss jeder ihn anhalten können. */
+    const himmel = knopf('', () => {
+        himmelSetzen(!himmelIstAus());
+        himmel.textContent = t(himmelIstAus() ? 'farbwelt.himmelAn' : 'farbwelt.himmelAus');
+    });
+    himmel.id = 'himmel-schalter';
+    himmel.textContent = t(himmelIstAus() ? 'farbwelt.himmelAn' : 'farbwelt.himmelAus');
+    abschnitt.append(knopfleiste(himmel));
     return abschnitt;
 }
 

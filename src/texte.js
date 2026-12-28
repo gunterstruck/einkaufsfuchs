@@ -128,7 +128,9 @@ const DE = {
         pastel: 'Pastell-Tag',
         night: 'Sternennacht',
         meldung: (name) => `Farbwelt: ${name}`,
-        beschriftung: (name) => `Farbwelt wechseln (aktuell ${name})`
+        beschriftung: (name) => `Farbwelt wechseln (aktuell ${name})`,
+        himmelAus: '🎈 Hintergrund-Animation ausschalten',
+        himmelAn: '🎈 Hintergrund-Animation einschalten'
     },
 
     rezepte: {

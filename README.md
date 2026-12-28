@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.15.1-orange)
+![Version](https://img.shields.io/badge/Version-0.16.0-orange)
 
 **Tippen statt Tippen.**
 
@@ -18,7 +18,8 @@ EinkaufsFuchs gehört zur selben Werkstatt wie
 [TourFuchs](https://github.com/gunterstruck/tourfuchs) und
 [SoundFuchs](https://github.com/gunterstruck/SoundFuchs) und benutzt deren
 Gestaltung: dieselben Radien, Schatten, Abstände und denselben
-Basis/Experte-Schalter und exakt dieselbe Petrol-Farbpalette. Das Zeichen über
+Basis/Experte-Schalter, denselben Himmel und denselben Verlauf von Türkis über
+Blau nach Violett; der Leitton bleibt Petrol. Das Zeichen über
 dem Fuchskopf benennt die Aufgabe: Bei Foxi sind es drei Listenstriche.
 
 ### Zwei Namen, eine App
@@ -388,6 +389,14 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.16.0
+
+- **Derselbe Himmel wie bei den Geschwistern.** Tagsüber liegen bunte Pastellpunkte, Sternchen und ein paar kleine Luftballons hinter der App, nachts Sterne und selten eine Sternschnuppe. Kacheln und Listenzeilen bleiben deckend: Im Laden zählt das Erkennen. Unter „Mehr“ lässt sich die Bewegung ausschalten.
+- **Türkis, Blau, Violett.** Haupttasten, Überschrift und Linie von „Der Weg“ tragen den Verlauf von SoundFuchs und KontaktFuchs statt Pink und Orange. Die Sternennacht ist violett statt marineblau.
+- **Mond und Sonne stehen sichtbar in der Kopfzeile.** Der Tipp auf den Fuchskopf wechselt die Farbwelt weiterhin.
+- **Besser lesbar:** „Basis“ war nachts fast nicht zu erkennen (1,9 : 1), weiße Schrift auf Petrol tagsüber zu schwach (3,7 : 1). Beides liegt jetzt über 4,5 : 1.
+- **Kleinigkeiten:** Die zuletzt angetippte Kachel bleibt grün statt lila. Die Meldung verdeckt auf „Der Weg“ keinen Knopf mehr. Die Weglinie läuft hinter Zahlen und Karten. Am Schreibtisch entfällt „Zum Katalog“, weil der Katalog schon daneben steht.
+
 ## Neu in 0.15.1
 
 - **„Nur neue“ lässt den Produktwunsch jetzt wirklich stehen.** Wer eine geteilte Liste mit „Nur neue“ übernahm, dem überschrieb sie stillschweigend den gelernten Produktwunsch – aber nur bei Artikeln, die gerade nicht auf der eigenen Liste standen. Aus „Vollmilch 3,5 %“ wurde dauerhaft das, was auf der fremden Liste stand, und zwar für jedes künftige Aufnehmen. Der Wunsch bleibt jetzt; nur „Alles übernehmen“ ersetzt ihn. Ein Artikel ohne eigenen Wunsch nimmt den aus der Datei weiterhin an.
@@ -431,7 +440,7 @@ in den normalen Listenexport aufgenommen.
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.15.1):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.16.0):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis

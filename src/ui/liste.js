@@ -102,7 +102,7 @@ function leererZustand() {
 
     const knopf = document.createElement('button');
     knopf.type = 'button';
-    knopf.className = 'primary';
+    knopf.className = 'primary leer-katalog-knopf';
     knopf.textContent = t('liste.leerKnopf');
     knopf.addEventListener('click', () => zeigeBereich('katalog'));
 

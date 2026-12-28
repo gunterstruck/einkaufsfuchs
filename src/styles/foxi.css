@@ -14,6 +14,7 @@
     --topbar-height: 56px;
     --tableiste-height: 62px;
     --kachel-min: 98px;
+    --bereich-rand: 12px;
 }
 
 /* ────────────────────────────────────────────────────────────────────────
@@ -178,17 +179,43 @@ body * {
     white-space: nowrap;
     transition: background 0.12s, color 0.12s, box-shadow 0.12s;
 }
-.depth-switch .seg:not(.active):hover { background: rgba(255, 255, 255, 0.78); }
+.depth-switch .seg:not(.active):hover { background: var(--color-surface); }
 .depth-switch .seg.active,
 .depth-switch .seg.active:hover {
-    background: var(--color-primary);
+    background: var(--ef-verlauf);
     color: #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
 }
 .depth-switch .seg:focus-visible {
-    outline: 2px solid rgba(63, 145, 66, 0.4);
+    outline: 2px solid var(--color-primary);
     outline-offset: 1px;
 }
+
+/* Mond und Sonne: der sichtbare Wechsel zwischen Tag und Nacht. */
+.farbwelt-knopf {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.farbwelt-knopf:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+/* Die Haupthandlung trägt den Verlauf der Familie. Die langen Fassungen mit
+   `:hover:not(:disabled)` sind nötig, weil der Stamm genauso schwer wiegt. */
+button.primary,
+button.primary:hover:not(:disabled) {
+    background: var(--ef-verlauf);
+    border-color: transparent;
+    background-origin: border-box;
+    color: #fff;
+    box-shadow: var(--ef-schein);
+}
+button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+button.primary:disabled { box-shadow: none; }
 
 /* Die Bühne: der einzige Bereich, der rollt. */
 #buehne {
@@ -203,7 +230,7 @@ body * {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 0 12px 24px;
+    padding: 0 var(--bereich-rand) 24px;
 }
 .bereich[hidden] { display: none; }
 
@@ -248,8 +275,13 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     align-items: center;
     gap: 7px;
     margin: 0 0 8px;
-    padding: 7px 2px 6px;
-    background: linear-gradient(var(--color-bg) 72%, rgba(247, 250, 245, 0));
+    padding: 5px 13px 5px 9px;
+    /* Ein Schild statt eines Balkens: Es bleibt beim Rollen lesbar, ohne den
+       Himmel in voller Breite abzuschneiden. */
+    width: fit-content;
+    background: var(--ef-bar-bg);
+    border: 1px solid var(--ef-bar-border);
+    border-radius: var(--radius-pill);
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--color-text-muted);
@@ -286,7 +318,10 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     color: var(--color-text);
     transition: transform 0.09s ease, background 0.15s, border-color 0.15s, opacity 0.15s;
 }
-.listenkarte:hover { background: var(--color-surface); border-color: #cfe3cf; }
+/* Am Handy bleibt `:hover` nach dem Tipp am zuletzt berührten Element hängen.
+   Ohne `:not(:disabled)` gewinnt dann die Hover-Farbe des Stamms: Die zuletzt
+   gewählte Kachel war lila statt grün. */
+.listenkarte:hover:not(:disabled) { background: var(--color-surface); border-color: var(--ef-aktiv-rand); }
 .listenkarte:active { transform: scale(0.985); }
 .listenkarte.hat-angebot { border-left: 4px solid var(--color-primary); }
 
@@ -336,7 +371,7 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 2px solid #cbd5cb;
+    border: 2px solid var(--ef-ring);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -345,12 +380,13 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     flex-shrink: 0;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.listenkarte.ist-erledigt { opacity: 0.55; background: var(--color-surface-2); box-shadow: none; }
+.listenkarte.ist-erledigt,
+.listenkarte.ist-erledigt:hover:not(:disabled) { opacity: 0.55; background: var(--color-surface-2); box-shadow: none; }
 .listenkarte.ist-erledigt .karte-name { text-decoration: line-through; }
 .listenkarte.ist-erledigt .haken {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: #fff;
+    background: var(--ef-flaeche);
+    border-color: var(--ef-flaeche);
+    color: var(--ef-flaeche-ink);
 }
 
 /* Kurzes Aufleuchten beim Abhaken: die Bestätigung, dass der Tipp ankam –
@@ -568,10 +604,10 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     max-width: 380px;
     padding: 30px 22px;
     text-align: center;
-    background: var(--color-surface);
+    background: var(--ef-glas);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--ef-card-shadow);
 }
 .leer-icon { font-size: 2.6rem; line-height: 1; }
 .leer h2 { margin: 12px 0 6px; font-size: 1.05rem; color: var(--color-text); text-transform: none; letter-spacing: 0; }
@@ -587,7 +623,13 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     top: 0;
     z-index: 3;
     padding: 12px 0 10px;
-    background: linear-gradient(var(--color-bg) 80%, rgba(247, 250, 245, 0));
+    /* Setzt die Kopfzeile fort, über die ganze Breite des Bereichs. */
+    margin: 0 calc(-1 * var(--bereich-rand)) 8px;
+    padding-left: var(--bereich-rand);
+    padding-right: var(--bereich-rand);
+    background: var(--ef-bar-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 .suchzeile input[type="search"] {
     min-height: 44px;
@@ -636,7 +678,7 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     user-select: none;
     -webkit-touch-callout: none;
 }
-.kachel:hover { border-color: #cfe3cf; background: var(--color-surface); }
+.kachel:hover:not(:disabled) { border-color: var(--ef-aktiv-rand); background: var(--color-surface); }
 .kachel:active { transform: scale(0.94); }
 .kachel:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
@@ -657,7 +699,8 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 /* Schon auf der Liste: grüne Fläche, grüner Rand, ein Haken in der Ecke.
    Ein weiterer Tipp nimmt sie wieder runter – dieselbe Kachel, beide
    Richtungen. */
-.kachel.ist-drauf {
+.kachel.ist-drauf,
+.kachel.ist-drauf:hover:not(:disabled) {
     background: var(--color-primary-soft);
     border-color: var(--color-primary);
     box-shadow: inset 0 0 0 1px var(--color-primary);
@@ -669,8 +712,8 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: var(--color-primary);
-    color: #fff;
+    background: var(--ef-flaeche);
+    color: var(--ef-flaeche-ink);
     font-size: 0.7rem;
     display: none;
     align-items: center;
@@ -702,10 +745,10 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 .karte {
     margin: 0 0 12px;
     padding: 16px 16px 14px;
-    background: var(--color-surface);
+    background: var(--ef-glas);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--ef-card-shadow);
 }
 .karte h2 {
     margin: 0 0 8px;
@@ -957,8 +1000,8 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--color-primary);
-    color: #fff;
+    background: var(--ef-flaeche);
+    color: var(--ef-flaeche-ink);
     font-weight: 800;
 }
 .angebote-hilfe-aktionen {
@@ -1142,7 +1185,8 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 .tab .tab-icon { font-size: 1.25rem; line-height: 1; }
 .tab:hover:not(.active) { background: var(--color-surface-2); }
 .tab:active { background: var(--color-primary-light); }
-.tab.active { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+.tab.active,
+.tab.active:hover:not(:disabled) { background: var(--color-primary-soft); color: var(--color-primary-dark); }
 .tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
 
 .tab-zahl {
@@ -1154,8 +1198,8 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     height: 18px;
     padding: 0 5px;
     border-radius: var(--radius-pill);
-    background: var(--color-primary);
-    color: #fff;
+    background: var(--ef-flaeche);
+    color: var(--ef-flaeche-ink);
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 18px;
@@ -1179,8 +1223,8 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     max-width: 420px;
     justify-content: space-between;
     padding: 11px 18px;
-    background: #14301a;
-    color: #fff;
+    background: var(--ef-meldung);
+    color: var(--ef-meldung-ink);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-2);
     font-size: 0.86rem;
@@ -1196,13 +1240,18 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 .toast button {
     border: none;
     background: transparent;
-    color: #a7e3ac;
+    color: var(--ef-meldung-knopf);
     font-weight: 700;
     font-size: 0.84rem;
     padding: 4px 2px;
     white-space: nowrap;
 }
-.toast button:hover { background: transparent; color: #fff; }
+.toast button:hover:not(:disabled) { background: transparent; color: var(--ef-meldung-knopf); text-decoration: underline; }
+/* Auf „Der Weg" schwebt unten schon die Fortschrittsleiste. Die Meldung steht
+   darüber, statt ihren Knopf zu verdecken. */
+body:has(.ef-weg-leiste:not([hidden])) .toast {
+    bottom: calc(var(--tableiste-height) + env(safe-area-inset-bottom) + 90px);
+}
 
 /* ────────────────────────────────────────────────────────────────────────
    Größere Bildschirme
@@ -1212,9 +1261,10 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
    volle Breite eines Monitors zu ziehen macht sie nicht besser lesbar.
    ──────────────────────────────────────────────────────────────────────── */
 @media (min-width: 620px) {
-    :root { --kachel-min: 112px; }
+    :root { --kachel-min: 112px; --bereich-rand: 20px; }
     .bereich > * { max-width: 760px; margin-left: auto; margin-right: auto; }
-    .bereich { padding: 0 20px 28px; }
+    .bereich { padding: 0 var(--bereich-rand) 28px; }
+    .bereich > .suchzeile { max-width: none; margin-left: calc(-1 * var(--bereich-rand)); margin-right: calc(-1 * var(--bereich-rand)); }
     .tableiste { padding-left: 20px; padding-right: 20px; }
     .tab { max-width: 240px; margin: 0 auto; width: 100%; }
 }
@@ -1302,14 +1352,14 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
     }
     #bereich-katalog {
         grid-area: 1 / 1;
-        padding: 0 14px 24px;
+        --bereich-rand: 14px;
+        padding: 0 var(--bereich-rand) 24px;
         border-right: 1px solid var(--color-border);
-        background: var(--color-surface-2);
+        background: var(--ef-spalte);
     }
     #bereich-katalog > * { max-width: none; }
-    #bereich-katalog .suchzeile {
-        background: linear-gradient(var(--color-surface-2) 80%, rgba(248, 250, 252, 0));
-    }
+    /* „Zum Katalog" hat hier kein Ziel: Die Kachelwand steht schon daneben. */
+    .leer-katalog-knopf { display: none; }
     #bereich-liste,
     #bereich-weg,
     #bereich-mehr {
@@ -1322,9 +1372,10 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 
     /* Die Meldung gehört über die Arbeitsfläche, nicht über die Leiste. */
     .toast {
-        left: calc(50% + var(--leiste-breite) / 2);
+        left: calc(50% + (var(--leiste-breite) + var(--katalogspalte)) / 2);
         bottom: 22px;
     }
+    body:has(.ef-weg-leiste:not([hidden])) .toast { bottom: 98px; }
 }
 
 .alltagsassistent:empty { display: none; }
