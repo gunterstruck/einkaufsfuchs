@@ -12,7 +12,7 @@ import { zeigeBereich, beiBereichswechsel } from './schale.js';
 import { FILM_ADRESSE } from '../film/modus.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICON_HREF = 'icons/foxi.svg?v=0.17.0';
+const ICON_HREF = 'icons/foxi.svg?v=0.17.1';
 
 let behaelter = null;
 let scrollBereich = null;
@@ -34,6 +34,18 @@ let marken = [];
 let fuchsPos = { x: 0, y: 12 };
 let fuchsZiel = { x: 0, y: 12 };
 let fuchsFrame = 0;
+
+/**
+ * Einstieg über einen Link: `./#weg` zeigt zuerst die Erklärung (Homepage).
+ * Der Anker verschwindet sofort aus der Adresse – neu laden, merken und
+ * installieren führen wieder zur eigenen Liste.
+ */
+export function wegAusAdresse(ort = window.location) {
+    if (ort?.hash !== '#weg') return false;
+    window.history.replaceState(null, '', ort.pathname + ort.search);
+    zeigeBereich('weg');
+    return true;
+}
 
 function el(tag, className = '', text = '') {
     const node = document.createElement(tag);

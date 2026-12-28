@@ -12,7 +12,7 @@ import {
 } from './ui/schale.js';
 import { listeVerdrahten, zeichneListe } from './ui/liste.js';
 import { katalogVerdrahten, zeichneKatalog, synchronisiereKacheln } from './ui/katalog.js';
-import { wegVerdrahten, zeichneWeg } from './ui/weg.js';
+import { wegVerdrahten, wegAusAdresse, zeichneWeg } from './ui/weg.js';
 import { mehrVerdrahten, zeichneMehr } from './ui/mehr.js';
 import { qrAusAdresseUebernehmen } from './ui/teilen.js';
 import { initPwaUpdate } from './pwa-update.js';
@@ -144,8 +144,9 @@ async function los() {
        zeigen können, was sich gegenüber der vorhandenen Liste ändert.
        `hashchange` kommt dazu, weil ein zweiter Scan bei geöffneter App nur
        den Anker ändert und die Seite nicht neu lädt. */
-    qrAusAdresseUebernehmen();
-    window.addEventListener('hashchange', () => qrAusAdresseUebernehmen());
+    const ausAdresse = () => wegAusAdresse() || qrAusAdresseUebernehmen();
+    ausAdresse();
+    window.addEventListener('hashchange', ausAdresse);
 }
 
 los().catch((fehler) => {
