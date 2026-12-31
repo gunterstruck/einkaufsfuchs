@@ -35,9 +35,10 @@ oder II hält. Grundsatz I ist außerdem **technisch erzwungen**, nicht nur
 zugesagt – siehe Kapitel 5.
 
 Ein Nebeneffekt, der oft übersehen wird: Grundsatz I macht die App
-*billiger*, nicht teurer. Kein Server, keine Datenschutzerklärung, keine
-Auftragsverarbeitung, keine Betriebskosten, kein Wartungsvertrag. Das ist
-der Grund, warum sie verschenkt werden kann.
+*billiger*, nicht teurer. Kein Server, keine Auftragsverarbeitung, keine
+Betriebskosten, kein Wartungsvertrag – und eine kurze Datenschutzerklärung
+(`datenschutz.html`), weil es kaum etwas zu erklären gibt. Das ist der Grund,
+warum sie verschenkt werden kann.
 
 ---
 
@@ -968,9 +969,9 @@ Leiste am unteren Rand bleibt, wenn sich die Fensterhöhe ändert.
 ## 11. Prüfen
 
 ```bash
-npm test                    # 237 Unit-Tests: Sortierung, Suche, Gruppierung,
+npm test                    # 256 Unit-Tests: Sortierung, Suche, Gruppierung,
                             # Exporte, Import, Datenintegrität
-node tools/durchlauf.mjs    # 105 Prüfungen im echten Browser (Chromium,
+node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser (Chromium,
                             # iPhone-13-Profil) + die Bilder in docs/bilder/
 ```
 

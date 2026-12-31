@@ -260,15 +260,15 @@ der Adresse erreichbar. Das ist kein Leck – dieselben Dateien liegen ohnehin
 ### Prüfen
 
 ```bash
-npm install && npm test          # 239 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
+npm install && npm test          # 256 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
 
 npm i --no-save playwright && npx playwright install chromium
-node tools/durchlauf.mjs         # 105 Prüfungen im echten Browser + Bilder
+node tools/durchlauf.mjs         # 113 Prüfungen im echten Browser + Bilder
 node tools/update-lauf.mjs       # 8 Prüfungen: Update mit zwei offenen Fenstern
 node tools/alltag-lauf.mjs       # 20 Prüfungen: Alltagsfunktionen, KI-Auftrag senden und kopieren, Gerätewechsel und Vollsicherung
 ```
 
-Die Prüfstrecke (105 Prüfungen) fährt die Abnahmekriterien ab, die man mit
+Die Prüfstrecke (113 Prüfungen) fährt die Abnahmekriterien ab, die man mit
 Unit-Tests nicht erreicht: die Zwei-Tipp-Regel, zehn simulierte Einkäufe, den
 verlustfreien Moduswechsel, Rezepte, das Ziehen der Kategorien mit Zeiger und
 mit Tastatur, den Briefing-Export aus der echten Zwischenablage und einen

@@ -56,8 +56,8 @@ QR-Code mehr.
 
 ```bash
 npm run dev                 # http://localhost:8080 – ohne npm install
-npm install && npm test     # 239 Unit-Tests
-node tools/durchlauf.mjs    # 105 Prüfungen im echten Browser + Bilder
+npm install && npm test     # 256 Unit-Tests
+node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser + Bilder
 node tools/alltag-lauf.mjs  # 20 Alltagsprüfungen
 node tools/update-lauf.mjs  # 8 Updateprüfungen
 ```
@@ -72,6 +72,23 @@ vier Läufe verstehen die Variable.
 Projekt drei echte Fehler gefunden, die kein Nachdenken gefunden hätte – sie
 fährt einen echten Browser, misst die Zwischenablage, zählt jede
 Netzwerkanfrage und lässt bei jedem Konsolenfehler durchfallen.
+
+## Nie direkt auf `main` – immer Branch und Pull Request
+
+`main` ist die Live-Version: Vercel veröffentlicht jeden Commit sofort auf
+foxi-psi.vercel.app. Ein Push auf `main` ist deshalb kein Speichern, sondern
+eine Auslieferung an alle. Jede Änderung geht über einen eigenen Branch und
+einen Pull Request – auch die kleine, auch die eilige, auch die eigene.
+
+```bash
+git switch -c thema/kurzer-name
+# ändern, testen
+git push -u origin thema/kurzer-name
+```
+
+Den Pull Request eröffnet ein Mensch auf GitHub; **`gh` ist hier nicht
+installiert**, also keinen `gh pr create`-Befehl vorschlagen. Nach dem Push
+den Branchnamen nennen und den Link zum Aufmachen mitgeben.
 
 ## Häufige Stolpersteine
 
