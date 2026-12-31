@@ -19,6 +19,8 @@ import {
 import { maerkte } from '../zustand.js';
 import { melde, zeigeBereich } from './schale.js';
 import { zeigeArtikelblatt } from './artikelblatt.js';
+import { rechercheUebersicht } from '../angebotsradar.js';
+import { zeigeRechercheZusammenfassung } from './angebote.js';
 
 let behaelter = null;
 
@@ -68,6 +70,15 @@ export function zeichneListe() {
     if (!behaelter) return;
     behaelter.textContent = '';
     behaelter.append(assistentZeichnen());
+    if (angebotsergebnis()) {
+        const u = rechercheUebersicht(angebotsergebnis(), maerkte());
+        const hinweis = document.createElement('button');
+        hinweis.type = 'button';
+        hinweis.className = 'recherche-listenhinweis link-knopf';
+        hinweis.textContent = t('recherche.listenhinweis', u.angebote, u.vollstaendig, u.filialen.length);
+        hinweis.addEventListener('click', zeigeRechercheZusammenfassung);
+        behaelter.append(hinweis);
+    }
 
     const offen = offeneEintraege();
     const erledigt = erledigteEintraege();

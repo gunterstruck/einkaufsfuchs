@@ -880,7 +880,7 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 .maerkte-liste { list-style: none; margin: 8px 0; padding: 0; }
 .maerkte-liste li {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 9px;
     min-height: 48px;
@@ -1386,3 +1386,22 @@ body:has(.ef-weg-leiste:not([hidden])) .toast {
 
 .stand-aenderung { display: flex; align-items: center; gap: 0.6rem; margin-block-start: 1rem; min-height: 44px; }
 .stand-aenderung input { width: 1.3rem; height: 1.3rem; }
+/* Recherche bleibt eine Nebeninformation; alle Zustände tragen lesbaren Text. */
+.markt-pruefung { margin-top: .5rem; overflow-wrap: anywhere; }
+.markt-pruefung p { margin: .2rem 0; }
+.recherche-listenhinweis { display: block; max-width: 100%; margin: .5rem 0 1rem; text-align: left; }
+.recherche-zusammenfassung { padding-left: 1.2rem; }
+.recherche-zusammenfassung li { margin-bottom: .7rem; overflow-wrap: anywhere; }
+.filialen-links, .filialen-aktionen { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .75rem; }
+.filialen-auswahl, .filialen-vorschlaege { display: grid; gap: .7rem; }
+.filialen-auswahl label, .filialen-vorschlaege label { display: flex; align-items: flex-start; gap: .6rem; padding: .5rem 0; overflow-wrap: anywhere; }
+.filialen-auswahl input, .filialen-vorschlaege input { flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+.recherche-daten { margin-block: .75rem; padding: .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-m); }
+.recherche-daten label { display: flex; align-items: flex-start; gap: .5rem; margin-block: .5rem; }
+.recherche-daten input { flex-shrink: 0; width: 1.2rem; height: 1.2rem; min-height: 0; }
+.recherche-warnung { padding: .75rem; border-left: 3px solid var(--color-primary); }
+.maerkte-liste li { grid-template-columns: auto minmax(0, 1fr); }
+.maerkte-liste .filialen-aktionen { grid-column: 2; margin-block: 0; }
+.dialog-koerper .recherche-daten input { min-height: 0; }
+.filialen-aktionen .link-knopf { color: var(--color-text); }
+.markt-aktiv { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }

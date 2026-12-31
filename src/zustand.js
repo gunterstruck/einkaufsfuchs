@@ -9,6 +9,9 @@
  */
 
 import * as db from './db.js';
+import { marktSchluessel } from './maerkte.js';
+import { sichereAngebotsseite } from './angebotsradar.js';
+import { rechercheHistorieFortschreiben } from './recherche.js';
 
 const zuhoerer = new Set();
 
@@ -556,8 +559,14 @@ export async function marktSpeichern(eingabe) {
     const markt = String(eingabe.markt || '').trim().slice(0, 200);
     if (!haendler || !markt) return null;
     const aktuell = [...maerkte()];
-    const id = eingabe.id || `markt-${Date.now().toString(36)}`;
-    const wert = { id, haendler, markt, angebotsseite: String(eingabe.angebotsseite || '').trim().slice(0, 500), aktiv: eingabe.aktiv !== false };
+    const id = eingabe.id || `markt-${crypto.randomUUID()}`;
+    const wert = { id, haendler, markt, angebotsseite: String(eingabe.angebotsseite || '').trim(), aktiv: eingabe.aktiv !== false,
+        adresse: String(eingabe.adresse || '').trim().slice(0, 120), plz: String(eingabe.plz || '').trim(),
+        ort: String(eingabe.ort || '').trim().slice(0, 70), marktseite: String(eingabe.marktseite || '').trim() };
+    if ([wert.angebotsseite, wert.marktseite].some(url => url && (url.length > 500 || !sichereAngebotsseite(url))) ||
+        (wert.plz && !/^\d{5}$/.test(wert.plz)) ||
+        aktuell.some(m => m.id !== id && marktSchluessel(m) === marktSchluessel(wert)) ||
+        (!aktuell.some(m => m.id === id) && aktuell.length >= 200)) return null;
     const index = aktuell.findIndex((eintrag) => eintrag.id === id);
     if (index >= 0) aktuell[index] = wert; else aktuell.push(wert);
     zustand.einstellungen.maerkte = aktuell;
@@ -589,13 +598,17 @@ export function angebotsergebnis() {
     return zustand.einstellungen.angebotsergebnis || null;
 }
 
-export async function angebotsergebnisSetzen(daten) {
+export async function angebotsergebnisSetzen(daten, historieMerken = true) {
+    const { historie, wiederLesbar } = historieMerken
+        ? rechercheHistorieFortschreiben(zustand.einstellungen.rechercheHistorie || [], daten, maerkte())
+        : { historie: zustand.einstellungen.rechercheHistorie || [], wiederLesbar: [] };
+    await db.atomar({ [db.SPEICHER.EINSTELLUNGEN]: [
+        { schluessel: 'angebotsergebnis', wert: daten }, { schluessel: 'rechercheHistorie', wert: historie }
+    ] });
     zustand.einstellungen.angebotsergebnis = daten;
-    await db.lege(db.SPEICHER.EINSTELLUNGEN, {
-        schluessel: 'angebotsergebnis',
-        wert: daten
-    });
+    zustand.einstellungen.rechercheHistorie = historie;
     melde('angebote');
+    return wiederLesbar;
 }
 
 /** Die große Einführung ist nur bis zum ersten verstandenen Durchlauf nötig.

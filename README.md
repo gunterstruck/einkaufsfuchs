@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.17.2-orange)
+![Version](https://img.shields.io/badge/Version-0.20.0-orange)
 
 **Tippen statt Tippen.**
 
@@ -260,7 +260,7 @@ der Adresse erreichbar. Das ist kein Leck – dieselben Dateien liegen ohnehin
 ### Prüfen
 
 ```bash
-npm install && npm test          # 256 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
+npm install && npm test          # 274 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
 
 npm i --no-save playwright && npx playwright install chromium
 node tools/durchlauf.mjs         # 113 Prüfungen im echten Browser + Bilder
@@ -389,6 +389,39 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.20.0
+
+- **Rechercheerfahrungen bleiben lokal.** Unter jeder Filiale stehen die letzten
+  acht Prüfungen, vollständige Erfolge und Teilprüfungen getrennt. Wird ein
+  zuvor nicht lesbarer Markt wieder lesbar, meldet Foxi das beim Import.
+- **Gespeicherte KI-Aufträge aktuell halten.** Ändern sich Märkte, Suchort oder
+  Produktwünsche, erinnert Foxi ans Aktualisieren. Ein Ergebnis mit abweichendem
+  Profilstand wird erst nach einer ausdrücklichen Entscheidung übernommen.
+- **Vorher sehen, was hinausgeht.** Märkte, aktuelle und häufig gekaufte Artikel
+  sowie Suchort werden vor der Übergabe gezählt. „Nur aktuelle Einkaufsliste“
+  lässt die häufig gekauften Artikel weg; die Auswahl bleibt lokal gespeichert.
+- **Ehrlicher vergleichen.** „Günstigstes gefundenes Angebot (nach Grundpreis)“
+  bezeichnet den besten vergleichbaren Treffer dieser Recherche.
+
+## Neu in 0.19.0
+
+- **Filialen bearbeiten.** Adresse, PLZ, Ort, offizielle Markt- und Angebotsseite
+  lassen sich nachtragen; Aktivierung und Entfernen bleiben direkt erreichbar.
+- **Filialen finden.** Google Maps und die offiziellen Händlersuchen öffnen erst
+  auf Tipp. Der separate KI-Filialassistent liefert bis zu drei Vorschläge pro
+  Händler; übernommen werden ausschließlich selbst ausgewählte Filialen.
+
+## Neu in 0.18.0
+
+- **Jede Filiale zeigt ihren Prüfstand.** Vollständig, teilweise, nicht lesbar,
+  ungeprüft oder älter als sieben Tage – mit Datum, Quelle und KI-Assistent.
+- **Ergebnis direkt aus der Zwischenablage.** Antippen übernimmt kopierbares
+  JSON, auch aus einem Markdown-Codeblock; Einfügen von Hand und Dateien bleiben.
+- **Offene Lücken bleiben sichtbar.** Nach dem Import erscheint die Übersicht;
+  ein kurzer Hinweis auf der Liste öffnet sie erneut. Alte Ergebnisdateien bleiben lesbar.
+
+Technischer Vertrag und Prüfungen: [docs/RECHERCHE.md](docs/RECHERCHE.md).
+
 ## Neu in 0.17.2
 
 - **Besser zu finden und zu teilen.** Titel, Beschreibung und Vorschau für Suchmaschinen und Messenger; unter „Mehr“ steht ein Link zur Fuchs-Familie.
@@ -454,7 +487,7 @@ in den normalen Listenexport aufgenommen.
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.17.2):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.20.0):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis
@@ -478,7 +511,9 @@ Chromium; die Emoji stammen aber aus der Schrift des Betriebssystems, und
 `navigator.share` mit Dateien verhält sich auf iOS anders als am
 Schreibtisch. Was hier grün ist, ist geprüft – aber nicht auf einem iPhone.
 
-**Später:** optionale Preise und eine bewusst gestartete Kartenauswahl für Ladenstandorte. Ein Google-Maps-Link ist als Idee vorgemerkt, aber nicht umgesetzt. Es gibt weiterhin keinen automatischen Standortabruf.
+**Später:** optionale eigene Kaufpreise. Die bewusst gestartete Google-Maps-Suche
+und offizielle Filialsuchen stehen seit 0.19 bereit. Es gibt weiterhin keinen
+automatischen Standortabruf.
 
 ### Abnahmekriterien für Version 1
 
