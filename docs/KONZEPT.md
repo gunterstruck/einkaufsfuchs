@@ -388,6 +388,12 @@ angenommen, wenn **jedes** Feld trägt:
   Händler-Hosts** oder ist für diesen eigenen Laden lokal ausdrücklich hinterlegt
 - höchstens 200 Angebote, höchstens 256 KB Datei
 
+Seit 0.20.1 zählt das **je Eintrag**: `bereinigeAngebotsergebnis()` sortiert
+aus, was eine dieser Regeln verletzt, und nennt den Grund. Vorher verwarf ein
+einziger fehlender Grundpreis das ganze Ergebnis. Gelockert ist damit nichts –
+was übrig bleibt, besteht weiterhin die strenge Prüfung. Bleibt kein einziges
+Angebot übrig, wird nichts übernommen und das bisherige Ergebnis behalten.
+
 Diese Prüfung begrenzt fremde Eingaben und unerwünschte Quellen. Sie bestätigt jedoch nicht, dass ein Preis auf einer Händlerseite steht oder die Filiale ihn tatsächlich anbietet. Auch ein erfundener Preis mit formal erlaubtem Link kann die Formatprüfung bestehen. Die konkrete Quelle bleibt deshalb sichtbar.
 
 Zwei weitere Entscheidungen lohnen die Erwähnung:
@@ -974,7 +980,7 @@ Leiste am unteren Rand bleibt, wenn sich die Fensterhöhe ändert.
 ## 11. Prüfen
 
 ```bash
-npm test                    # 274 Unit-Tests: Sortierung, Suche, Gruppierung,
+npm test                    # 286 Unit-Tests: Sortierung, Suche, Gruppierung,
                             # Exporte, Import, Datenintegrität
 node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser (Chromium,
                             # iPhone-13-Profil) + die Bilder in docs/bilder/

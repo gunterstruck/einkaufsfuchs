@@ -11,7 +11,7 @@ import { assistentZeichnen } from './assistent.js';
 import { listenKategorien } from '../zustand.js';
 import { t } from '../texte.js';
 import { gruppiereListe, datumDeutsch } from '../logik.js';
-import { angeboteFuerArtikel, filialenKurz, preisDeutsch } from '../angebotsradar.js';
+import { aktiveAngebote, gruppiereAngebote, filialenKurz, preisDeutsch } from '../angebotsradar.js';
 import {
     zustand, offeneEintraege, erledigteEintraege, abhaken, zurueckholen,
     erledigteAufraeumen, istExperte, angebotsergebnis, produktfoto
@@ -23,6 +23,9 @@ import { rechercheUebersicht } from '../angebotsradar.js';
 import { zeigeRechercheZusammenfassung } from './angebote.js';
 
 let behaelter = null;
+/* Einmal je Zeichnen bestimmt, nicht je Zeile: Die Prüfung aller Angebote
+   ist für alle Zeilen dieselbe. */
+let angeboteHeute = [];
 
 /** Kompakter Angebotstext für die Listenkarte. Die Kaufbedingung gehört
  * zum ausgewählten günstigsten Treffer: Ohne sie würde ein „ab“-Preis etwa
@@ -70,6 +73,7 @@ export function zeichneListe() {
     if (!behaelter) return;
     behaelter.textContent = '';
     behaelter.append(assistentZeichnen());
+    angeboteHeute = aktiveAngebote(angebotsergebnis(), new Date(), maerkte());
     if (angebotsergebnis()) {
         const u = rechercheUebersicht(angebotsergebnis(), maerkte());
         const hinweis = document.createElement('button');
@@ -185,7 +189,7 @@ function zeileZeichnen(eintrag, erledigt = false) {
        Filialen sind hier bereits zusammengefasst. */
     let angebotHinweis = '';
     if (!erledigt) {
-        const angebote = angeboteFuerArtikel(angebotsergebnis(), eintrag.artikelId, new Date(), maerkte());
+        const angebote = gruppiereAngebote(angeboteHeute.filter((a) => a.artikelId === eintrag.artikelId));
         angebotHinweis = angebotHinweisFuerListe(angebote);
         if (angebotHinweis) {
             const marke = document.createElement('span');

@@ -87,9 +87,12 @@ try {
     ok(await p.evaluate(async () => (await import('./src/ui/angebote.js')).persoenlichesRechercheprofil().artikel.every(a => a.id === 'milch')), 'Nur aktuelle Liste gibt keinen häufig gekauften Artikel weiter');
     await p.evaluate(async () => {
         const a = await import('./src/ui/angebote.js'); await a.rechercheAuftragKopieren(); window.__alterStand = a.persoenlichesRechercheprofil().profilStand;
-        await (await import('./src/zustand.js')).produktwunschSetzen('milch', '2 Liter');
+        const z = await import('./src/zustand.js');
+        await z.produktwunschSetzen('milch', '2 Liter'); await z.aufListeSetzen('eier');
     });
-    ok(await p.locator('.recherche-warnung').textContent().then(s => s.includes('Aktualisiere bitte')), 'Geänderter Produktwunsch kennzeichnet den gespeicherten KI-Auftrag als veraltet');
+    ok(await p.locator('.recherche-warnung').count() === 0, 'Einkaufsliste und Produktwünsche machen den KI-Auftrag nicht veraltet');
+    await p.evaluate(async () => (await import('./src/zustand.js')).ortSetzen('45136 Essen'));
+    ok(await p.locator('.recherche-warnung').textContent().then(s => s.includes('Aktualisiere bitte')), 'Geänderter Ort kennzeichnet den gespeicherten KI-Auftrag als veraltet');
     await p.evaluate(async () => {
         const a = await import('./src/ui/angebote.js'); window.__zeit = Date.now();
         window.__fremd = { typ: 'foxi-angebote', version: 3, demo: false, profilId: 'foxi-persoenlich', erzeugt: new Date(window.__zeit).toISOString(),
@@ -120,6 +123,46 @@ try {
         window.__sicherungGueltig = s.pruefeSicherung(await db.sicherungLesen());
     });
     ok(await p.evaluate(() => window.__sicherungGueltig), 'Vollsicherung akzeptiert neue Recherchehistorie und Auswahl');
+    /* 0.20.1: Teilweise brauchbare Ergebnisse, Adresse, Rückfrage, Sicherung. */
+    await p.evaluate(async () => {
+        const a = await import('./src/ui/angebote.js'), tag = new Date().toLocaleDateString('sv-SE');
+        const angebot = werte => ({ artikelId: 'eier', artikelName: 'Eier', haendler: 'Lidl', markt: 'Weg 2, 45136 Essen', produkt: 'Eier', preis: 1.99,
+            waehrung: 'EUR', menge: '10 Stück', grundpreis: '0,20 €/Stück', gueltigVon: tag, gueltigBis: tag, treffer: 'genau', hinweis: '', quelle: 'https://www.lidl.de/', ...werte });
+        window.__teil = { typ: 'foxi-angebote', version: 3, demo: false, profilId: 'foxi-persoenlich', erzeugt: new Date(++window.__zeit).toISOString(),
+            profilStand: a.persoenlichesRechercheprofil().profilStand, angebote: [angebot(), angebot({ artikelName: 'Ei ohne Grundpreis', grundpreis: '' })] };
+        await a.ergebnisUebernehmen(window.__teil);
+    });
+    ok(await p.locator('.recherche-fehler').textContent().then(s => s.includes('1 Eintrag nicht übernommen') && s.includes('Ei ohne Grundpreis · Lidl: kein lesbarer Grundpreis')), 'Fehlerhaftes Angebot wird mit Grund genannt');
+    await p.getByRole('button', { name: 'Fertig', exact: true }).click();
+    await p.evaluate(async () => (await import('./src/ui/angebote.js')).ergebnisUebernehmen({ ...window.__teil, angebote: window.__teil.angebote.slice(1) }));
+    ok(await p.evaluate(async () => (await import('./src/zustand.js')).angebotsergebnis().angebote.length === 1), 'Ganz unbrauchbares Ergebnis ersetzt das bisherige nicht');
+    await p.locator('#tab-liste').click();
+    ok(await p.locator('.karte-angebot').count() === 1, 'Das brauchbare Angebot steht am Artikel');
+    await p.locator('#tab-mehr').click();
+    if (!await p.locator('.meine-maerkte').evaluate(el => el.open)) await p.locator('.meine-maerkte > summary').click();
+    await p.getByRole('button', { name: 'Markt hinzufügen', exact: true }).click();
+    ok(await p.getByRole('textbox', { name: 'PLZ (optional)', exact: true }).inputValue() === '' &&
+        await p.getByRole('textbox', { name: 'Ort', exact: true }).inputValue() === 'Essen', 'Vom eigenen Ort wird nur die Stadt vorgeschlagen, nicht die PLZ');
+    ok(await p.getByRole('link', { name: '📍 Auf Google Maps suchen' }).getAttribute('href').then(h => h.endsWith('ALDI%20Nord%2045136%20Essen')), 'Maps sucht rund um den eigenen Ort');
+    await p.getByRole('textbox', { name: 'PLZ (optional)', exact: true }).fill('45136');
+    await p.getByRole('textbox', { name: 'Ort', exact: true }).fill('45138 Essen');
+    await p.getByRole('textbox', { name: 'Straße und Hausnummer (optional)', exact: true }).fill('Weg 9');
+    ok(await p.getByRole('textbox', { name: 'Filiale oder Adresse', exact: true }).inputValue() === 'Weg 9, 45138 Essen' &&
+        await p.getByRole('textbox', { name: 'PLZ (optional)', exact: true }).inputValue() === '45138', 'Die PLZ steht nur einmal in der Adresse, die zuletzt getippte gilt');
+    ok(await p.evaluate(() => { const g = sel => getComputedStyle(document.querySelector(sel)); const a = g('.dialog-koerper input[type=url]'), b = g('.dialog-koerper input[type=text]');
+        return a.borderRadius === b.borderRadius && a.fontFamily === b.fontFamily && a.fontSize === b.fontSize && a.borderColor === b.borderColor; }), 'Adressfelder sehen aus wie die übrigen Felder');
+    if (process.env.FOXI_BILDER) { mkdirSync(process.env.FOXI_BILDER, { recursive: true }); await p.locator('.dialog-koerper input[type=url]').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: join(process.env.FOXI_BILDER, 'markt-dialog.png') }); }
+    await p.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+    const lidl = p.locator('.maerkte-liste li', { hasText: 'Lidl' });
+    await lidl.getByRole('button', { name: 'Entfernen', exact: true }).click();
+    ok(await p.getByRole('dialog').textContent().then(s => s.includes('Lidl · Weg 2, 45136 Essen entfernen?')), 'Entfernen fragt vorher nach');
+    await p.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+    ok(await p.evaluate(async () => (await import('./src/zustand.js')).maerkte().length === 3), 'Abbrechen behält den Markt');
+    await lidl.getByRole('button', { name: 'Entfernen', exact: true }).click();
+    await p.getByRole('button', { name: 'Markt entfernen', exact: true }).click();
+    await warteBis(p, async () => (await import('./src/zustand.js')).maerkte().length === 2, 'Markt entfernt');
+    await p.locator('#tab-liste').click();
+    ok(await p.locator('.karte-angebot').count() === 0, 'Angebote eines entfernten Marktes verschwinden von der Liste');
     await warteBis(p, () => Boolean(navigator.serviceWorker.controller), 'Offline-Fassung aktiv');
     await kontext.setOffline(true);
     await p.reload({ waitUntil: 'networkidle' });

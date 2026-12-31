@@ -1105,6 +1105,17 @@ body:not(.modus-experte) .experte-nur { display: none !important; }
 .dialog-koerper { display: flex; flex-direction: column; gap: 8px; }
 .dialog-koerper p { margin: 0; font-size: 0.9rem; }
 .dialog-koerper input { min-height: 46px; }
+/* Der Stamm kennt nur Text- und Suchfelder; Adressfelder sollen genauso aussehen. */
+.dialog-koerper input[type="url"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 0.5em 0.7em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
 .dialog-text {
     width: 100%;
     font-family: inherit;

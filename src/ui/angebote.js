@@ -15,7 +15,7 @@ import {
     persoenlichesAngebotsprofil,
     gruppiereAngebote,
     leseRechercheJson, rechercheUebersicht, marktRechercheStatus,
-    pruefeAngebotsergebnis
+    bereinigeAngebotsergebnis, gleicheFiliale
 } from '../angebotsradar.js';
 import {
     angebotsergebnis, zustand, offeneEintraege, alleArtikel, aktiveMaerkte, ort,
@@ -28,7 +28,7 @@ import { t } from '../texte.js';
 import { zeigeDialog, schliesseDialog } from './dialog.js';
 import { melde } from './schale.js';
 import { kopiereText } from './teilen.js';
-import { profilStand, rechercheBilanz } from '../recherche.js';
+import { profilStand, gleicherProfilStand, rechercheBilanz } from '../recherche.js';
 
 const MAX_DATEIGROESSE = 256 * 1024;
 
@@ -53,7 +53,7 @@ export function persoenlichesRechercheprofil() {
         artikel.push({ id: stamm.id, name: stamm.name, wunsch: stamm.standardWunsch || '', gewicht: stamm.zaehler || 1, haeufigkeit: 'häufig gekauft' });
     }
     const profil = persoenlichesAngebotsprofil({ region: ort(), maerkte: aktiveMaerkte(), artikel });
-    profil.profilStand = profilStand(profil, zustand.einstellungen.rechercheAuchHaeufig !== false);
+    profil.profilStand = profilStand(profil);
     return profil;
 }
 
@@ -62,7 +62,8 @@ export function persoenlicherAuftragAlsText() {
 }
 
 export function rechercheAuftragVeraltet() {
-    return Boolean(zustand.einstellungen.rechercheAuftragStand && zustand.einstellungen.rechercheAuftragStand !== persoenlichesRechercheprofil().profilStand);
+    const stand = zustand.einstellungen.rechercheAuftragStand;
+    return Boolean(stand) && !gleicherProfilStand(stand, persoenlichesRechercheprofil().profilStand);
 }
 
 /** Die Datenübersicht steht vor den Übergabeknöpfen – auch in der Einführung. */
@@ -153,12 +154,20 @@ export async function ergebnisUebernehmen(eingelesen, bestaetigt = false) {
     /* Erst die Filialen zuordnen, dann prüfen: Die Quellenprüfung eines
        sonstigen Ladens sucht dessen hinterlegte Seite über die Filiale –
        in der Schreibweise, die in „Meine Märkte" steht. */
-    const { daten, ausgelassen } = filialenZuordnen(eingelesen, maerkte());
-    if (!pruefeAngebotsergebnis(daten, maerkte()).gueltig) {
-        melde(t('angebote.ergebnisUngueltig'));
+    const { daten: zugeordnet, ausgelassen } = filialenZuordnen(eingelesen, maerkte());
+    const { daten, grund, fehler } = bereinigeAngebotsergebnis(zugeordnet, maerkte());
+    if (!daten) {
+        melde(t(`angebote.ergebnis_${grund}`));
         return false;
     }
-    const veraltet = Boolean(daten.profilStand && daten.profilStand !== persoenlichesRechercheprofil().profilStand);
+    /* Kein einziges brauchbares Angebot: Das ist kein Ergebnis, sondern ein
+       misslungener Lauf. Er darf das bisherige nicht ersetzen. */
+    const angebotsfehler = fehler.filter((f) => f.grund !== 'bericht');
+    if (daten.angebote.length === 0 && angebotsfehler.length > 0) {
+        melde(t('angebote.nichtsBrauchbar', angebotsfehler.length, t(`recherche.fehler_${angebotsfehler[0].grund}`)));
+        return false;
+    }
+    const veraltet = Boolean(daten.profilStand) && !gleicherProfilStand(daten.profilStand, persoenlichesRechercheprofil().profilStand);
     const aelter = angebotsergebnis() && Date.parse(daten.erzeugt) < Date.parse(angebotsergebnis().erzeugt);
     if ((veraltet || aelter) && !bestaetigt) {
         zeigeDialog({ titel: t('recherche.altesErgebnis'), koerper: [absatz(t('recherche.altesErgebnisText'))], knoepfe: [{
@@ -176,7 +185,7 @@ export async function ergebnisUebernehmen(eingelesen, bestaetigt = false) {
         gruppiereAngebote(aktiveAngebote(daten, new Date(), maerkte())).length,
         ausgelassen
     ));
-    zeigeRechercheZusammenfassung(wiederLesbar);
+    zeigeRechercheZusammenfassung(wiederLesbar, fehler);
     return true;
 }
 
@@ -246,7 +255,7 @@ export function marktStatusElement(markt) {
     if (status.grund) block.append(absatz(status.grund));
     if (status.assistent) block.append(absatz(t('recherche.assistent', status.assistent)));
     if (status.quelle) block.append(externerLink(t('angebote.quelle'), status.quelle));
-    const historie = (zustand.einstellungen.rechercheHistorie || []).filter(p => p.marktId === markt.id && p.markt === markt.markt && p.haendler === markt.haendler);
+    const historie = (zustand.einstellungen.rechercheHistorie || []).filter(p => p.marktId === markt.id && gleicheFiliale(p.markt, markt.markt) && p.haendler === markt.haendler);
     const bilanz = rechercheBilanz(historie, markt);
     if (bilanz.gesamt) {
         const details = document.createElement('details'), summary = document.createElement('summary');
@@ -262,7 +271,25 @@ export function marktStatusElement(markt) {
     return block;
 }
 
-export function zeigeRechercheZusammenfassung(wiederLesbar = []) {
+/** Was nicht übernommen wurde und warum. Zugeklappt, aber mit Zahl: Wer es
+ *  wissen will, sieht es – und kann seiner KI sagen, was gefehlt hat. */
+export function fehlerListe(fehler) {
+    const details = document.createElement('details'), summary = document.createElement('summary');
+    details.className = 'angebote-nichtgelesen recherche-fehler';
+    summary.textContent = t('recherche.fehlerTitel', fehler.length);
+    const liste = document.createElement('ul');
+    const zeilen = fehler.slice(0, 20).map((f) => t('recherche.fehlerZeile', f.name, t(`recherche.fehler_${f.grund}`)));
+    if (fehler.length > 20) zeilen.push(t('recherche.fehlerWeitere', fehler.length - 20));
+    for (const text of zeilen) {
+        const zeile = document.createElement('li');
+        zeile.textContent = text;
+        liste.append(zeile);
+    }
+    details.append(summary, liste);
+    return details;
+}
+
+export function zeigeRechercheZusammenfassung(wiederLesbar = [], fehler = []) {
     const u = rechercheUebersicht(angebotsergebnis(), maerkte());
     const liste = document.createElement('ul');
     liste.className = 'recherche-zusammenfassung';
@@ -274,6 +301,7 @@ export function zeigeRechercheZusammenfassung(wiederLesbar = []) {
     zeigeDialog({ titel: t('recherche.importTitel'), koerper: [
         ...(Array.isArray(wiederLesbar) ? wiederLesbar.map(m => absatz(t('recherche.wiederLesbar', m.haendler, m.markt))) : []),
         absatz(t('recherche.summe', u.angebote, u.vollstaendig, u.filialen.length)), liste,
+        ...(fehler.length ? [fehlerListe(fehler)] : []),
         ...(!angebotsergebnis()?.profilStand ? [absatz(t('recherche.profilUnbekannt'), 'muted small')] : []),
         ...(angebotsergebnis()?.profilVeraltet ? [absatz(t('recherche.altesErgebnisText'), 'muted small')] : []),
         absatz(t('recherche.luecken'), 'muted small')

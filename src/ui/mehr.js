@@ -7,7 +7,7 @@
  */
 
 import { t } from '../texte.js';
-import { FILIALSUCHE, mapsSuche } from '../maerkte.js';
+import { FILIALSUCHE, mapsSuche, plzUndOrt, ortszeile } from '../maerkte.js';
 import { filialassistentStarten } from './filialassistent.js';
 import { VERSION } from '../version.js';
 import { kaufStatistik, datumDeutsch } from '../logik.js';
@@ -524,7 +524,8 @@ function maerkteBereich() {
             text.append(marktStatusElement(markt));
             const bearbeiten = knopf(t('filialen.bearbeiten'), () => marktDialog(markt));
             bearbeiten.className = 'link-knopf';
-            const entfernen = knopf(t('filialen.entfernen'), () => marktLoeschen(markt.id));
+            const entfernen = knopf(t('filialen.entfernen'), () =>
+                frage(t('filialen.entfernenTitel'), t('filialen.entfernenFrage', markt.haendler, markt.markt), () => marktLoeschen(markt.id)));
             entfernen.className = 'link-knopf';
             const aktionen = document.createElement('div'); aktionen.className = 'filialen-aktionen'; aktionen.append(bearbeiten, entfernen);
             const aktivLabel = document.createElement('label'); aktivLabel.className = 'markt-aktiv'; aktivLabel.append(haken);
@@ -561,7 +562,9 @@ function marktDialog(vorhanden = null) {
     suche.textContent = t('filialen.offizielleSuche'); suche.target = '_blank'; suche.rel = 'noopener noreferrer';
     const links = document.createElement('div'); links.className = 'filialen-links'; links.append(maps, suche);
     const linkAktualisieren = () => {
-        maps.href = mapsSuche(haendler.value, [plz.value, stadt.value || ort()].filter(Boolean).join(' '));
+        /* Steht nur der eigene Ort da, sucht Maps in dessen Umgebung – samt PLZ. */
+        const eigenerOrt = !plz.value && ['', plzUndOrt(ort()).ort].includes(stadt.value.trim());
+        maps.href = mapsSuche(haendler.value, eigenerOrt ? ort() : ortszeile(plz.value, stadt.value));
         suche.hidden = !FILIALSUCHE[haendler.value];
         if (!suche.hidden) suche.href = FILIALSUCHE[haendler.value];
     };
@@ -578,21 +581,34 @@ function marktDialog(vorhanden = null) {
     auswahl();
     if (vorhanden) {
         haendler.value = vorhanden.haendler; auswahl();
-        filiale.value = vorhanden.markt; adresse.value = vorhanden.adresse || '';
-        plz.value = vorhanden.plz || ''; stadt.value = vorhanden.ort || '';
+        /* 0.19 und 0.20 schrieben die PLZ doppelt, wenn sie auch im Ort stand. */
+        filiale.value = vorhanden.markt.replace(/\b(\d{5})(?:\s+\1)+\b/g, '$1'); adresse.value = vorhanden.adresse || '';
+        const wo = plzUndOrt(vorhanden.ort);
+        plz.value = vorhanden.plz || wo.plz; stadt.value = wo.ort;
         marktseite.value = vorhanden.marktseite || ''; quelle.value = vorhanden.angebotsseite || '';
-    } else stadt.value = ort();
+    } else {
+        /* Nur der Ort: Die eigene Postleitzahl ist nicht die der Filiale. */
+        stadt.value = plzUndOrt(ort()).ort;
+    }
+    /* „45138 Essen" ins Ortsfeld getippt: Die Zahl wandert ins PLZ-Feld. */
+    stadt.addEventListener('change', () => {
+        const wo = plzUndOrt(stadt.value);
+        if (!wo.plz) return;
+        plz.value = wo.plz; stadt.value = wo.ort;
+        stadt.dispatchEvent(new Event('input'));
+    });
     linkAktualisieren();
     for (const feld of [adresse, plz, stadt]) feld.addEventListener('input', () => {
-        if (adresse.value.trim()) filiale.value = [adresse.value.trim(), [plz.value, stadt.value.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        if (adresse.value.trim()) filiale.value = [adresse.value.trim(), ortszeile(plz.value, stadt.value)].filter(Boolean).join(', ');
     });
     filiale.addEventListener('input', () => { adresse.value = ''; });
     const sichern = async () => {
         if ([quelle.value.trim(), marktseite.value.trim()].some(url => url && !sichereAngebotsseite(url))) { melde(t('angebote.quelleFehler')); return false; }
         if (plz.value && !/^\d{5}$/.test(plz.value)) { melde(t('filialen.plzFehler')); return false; }
         const markt = filiale.value;
+        const wo = plzUndOrt(stadt.value);
         const gespeichert = await marktSpeichern({ id: vorhanden?.id, haendler: haendler.value, markt, angebotsseite: quelle.value.trim(),
-            adresse: adresse.value, plz: plz.value, ort: stadt.value, marktseite: marktseite.value, aktiv: aktiv.checked });
+            adresse: adresse.value, plz: plz.value || wo.plz, ort: wo.ort, marktseite: marktseite.value, aktiv: aktiv.checked });
         if (!gespeichert) { melde(t('filialen.speicherFehler')); return false; }
         schliesseDialog();
         melde(t('angebote.marktGespeichert'));

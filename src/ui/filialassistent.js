@@ -3,6 +3,7 @@ import { alsFilialauftrag, pruefeFilialergebnis, marktSchluessel } from '../maer
 import { maerkte, marktSpeichern, ort } from '../zustand.js';
 import { t } from '../texte.js';
 import { kopiereText } from './teilen.js';
+import { fehlerListe } from './angebote.js';
 import { zeigeDialog, dialogFeld, schliesseDialog } from './dialog.js';
 import { melde } from './schale.js';
 
@@ -37,8 +38,13 @@ export function filialassistentStarten() {
 }
 
 export function filialvorschlaegeAnzeigen(daten) {
-    const vorschlaege = pruefeFilialergebnis(daten);
-    if (!vorschlaege) { melde(t('filialen.importFehler')); return false; }
+    const ergebnis = pruefeFilialergebnis(daten);
+    if (!ergebnis) { melde(t('filialen.importFehler')); return false; }
+    const { vorschlaege, fehler } = ergebnis;
+    if (!vorschlaege.length) {
+        melde(fehler.length ? t('filialen.nichtsBrauchbar', t(`recherche.fehler_${fehler[0].grund}`)) : t('filialen.keineVorschlaege'));
+        return false;
+    }
     const liste = document.createElement('div'); liste.className = 'filialen-vorschlaege';
     const auswahl = vorschlaege.map(m => {
         const label = document.createElement('label'), feld = document.createElement('input'); feld.type = 'checkbox';
@@ -54,7 +60,7 @@ export function filialvorschlaegeAnzeigen(daten) {
         }
         label.append(feld, text); liste.append(label); return { m, feld };
     });
-    zeigeDialog({ titel: t('filialen.auswahlTitel'), koerper: [absatz(t('filialen.auswahlHinweis')), liste], knoepfe: [{
+    zeigeDialog({ titel: t('filialen.auswahlTitel'), koerper: [absatz(t('filialen.auswahlHinweis')), liste, ...(fehler.length ? [fehlerListe(fehler)] : [])], knoepfe: [{
         text: t('filialen.uebernehmen'), betont: true, offenLassen: true, wirkung: async () => {
             const gewaehlt = auswahl.filter(a => a.feld.checked && !a.feld.disabled);
             if (!gewaehlt.length) { melde(t('filialen.nichtsGewaehlt')); return; }

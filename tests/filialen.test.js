@@ -17,7 +17,8 @@ describe('Filialassistent 0.19', () => {
         expect(auftrag).toContain('foxi-maerkte.json');
     });
     it('übernimmt nur definierte Felder und fasst Dubletten zusammen', () => {
-        const result = pruefeFilialergebnis(daten([m({ erlaubteHosts: ['evil.test'] }), m()]));
+        const { vorschlaege: result, fehler } = pruefeFilialergebnis(daten([m({ erlaubteHosts: ['evil.test'] }), m()]));
+        expect(fehler).toEqual([]);
         expect(result).toHaveLength(1);
         expect(result[0].markt).toBe('Beispielstraße 1, 45136 Essen');
         expect(result[0]).not.toHaveProperty('erlaubteHosts');
@@ -28,10 +29,14 @@ describe('Filialassistent 0.19', () => {
             { angebotsseite: 'https://evil.test/' }, { haendler: 'Unbekannt' }, { plz: '4513' },
             { adresse: 'Irgendwo' }, { geprueftAm: '2026-02-30' }, { geprueftAm: '2099-01-01' },
             { marktseite: 'javascript:alert(1)' }, { grund: '' }, { status: 'ungeprueft' }]) {
-            expect(pruefeFilialergebnis(daten([m(werte)]))).toBe(null);
+            const { vorschlaege, fehler } = pruefeFilialergebnis(daten([m(werte)]));
+            expect(vorschlaege).toEqual([]);
+            expect(fehler).toHaveLength(1);
         }
     });
     it('begrenzt Vorschläge je Händler auf drei', () => {
-        expect(pruefeFilialergebnis(daten([1, 2, 3, 4].map(n => m({ adresse: `Weg ${n}` }))))).toBe(null);
+        const { vorschlaege, fehler } = pruefeFilialergebnis(daten([1, 2, 3, 4].map(n => m({ adresse: `Weg ${n}` }))));
+        expect(vorschlaege).toHaveLength(3);
+        expect(fehler).toEqual([{ name: 'REWE · Weg 4', grund: 'zuviele' }]);
     });
 });

@@ -13,7 +13,7 @@
  */
 
 import { sicherungLesen, sicherungErsetzen } from '../db.js';
-import { pruefeSicherung } from '../sicherung.js';
+import { pruefeSicherung, sicherungAufraeumen } from '../sicherung.js';
 import { t } from '../texte.js';
 import {
     alsAustauschdatei, alsKlartext, alsStammartikelText, kaufStatistik,
@@ -524,7 +524,7 @@ function zeigeStandvergleich(daten) {
 
 export async function vollsicherungExportieren() {
     try {
-        const daten = await sicherungLesen();
+        const daten = sicherungAufraeumen(await sicherungLesen());
         herunterladen(JSON.stringify(daten), 'einkaufsfuchs-sicherung-' + datumFuerDateiname() + '.json');
     } catch { melde(t('sicherung.fehler')); }
 }
@@ -535,7 +535,7 @@ export function vollsicherungEinlesen() {
         const datei = feld.files?.[0]; if (!datei) return;
         try {
             if (datei.size > 50 * 1024 * 1024) throw new Error('size');
-            const daten = JSON.parse(await datei.text());
+            const daten = sicherungAufraeumen(JSON.parse(await datei.text()));
             if (!pruefeSicherung(daten)) throw new Error('format');
             zeigeDialog({ titel: t('sicherung.wiederherstellen'),
                 koerper: [dialogZeile(t('sicherung.ersetzt', daten.daten.artikel.length, daten.daten.liste.length))],

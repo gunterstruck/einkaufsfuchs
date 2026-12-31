@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.20.0-orange)
+![Version](https://img.shields.io/badge/Version-0.20.1-orange)
 
 **Tippen statt Tippen.**
 
@@ -260,7 +260,7 @@ der Adresse erreichbar. Das ist kein Leck – dieselben Dateien liegen ohnehin
 ### Prüfen
 
 ```bash
-npm install && npm test          # 274 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
+npm install && npm test          # 286 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
 
 npm i --no-save playwright && npx playwright install chromium
 node tools/durchlauf.mjs         # 113 Prüfungen im echten Browser + Bilder
@@ -389,6 +389,21 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.20.1
+
+- **Die Vollsicherung bleibt brauchbar.** Wer einen eigenen Laden löschte oder
+  umbenannte, konnte seine Sicherung danach nicht mehr einspielen, und die
+  Angebote aller Märkte verschwanden. Jetzt fallen nur die Angebote dieses
+  Ladens weg; auch ältere Sicherungen lassen sich wieder lesen.
+- **Weniger Fehlalarm.** Ein KI-Auftrag gilt erst als veraltet, wenn sich Märkte
+  oder Suchort ändern – nicht mehr bei jedem neuen Artikel auf der Liste.
+- **Ein Fehler reißt nicht alles mit.** Brauchbare Angebote und Filialen werden
+  übernommen, fehlerhafte mit Grund genannt. Die Prüfregeln bleiben gleich streng.
+- **Nur Märkte, die du nutzt.** Angebote abgewählter oder gelöschter Märkte
+  stehen nicht mehr an den Artikeln. „Entfernen“ fragt vorher nach.
+- **PLZ nur einmal.** Beim Anlegen eines Marktes schlägt Foxi vom eigenen Ort
+  nur die Stadt vor; eine getippte Postleitzahl landet nie doppelt in der Adresse.
+
 ## Neu in 0.20.0
 
 - **Rechercheerfahrungen bleiben lokal.** Unter jeder Filiale stehen die letzten
@@ -487,7 +502,7 @@ Technischer Vertrag und Prüfungen: [docs/RECHERCHE.md](docs/RECHERCHE.md).
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.20.0):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.20.1):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis

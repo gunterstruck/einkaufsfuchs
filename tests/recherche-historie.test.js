@@ -40,12 +40,12 @@ describe('Rechercheerfahrungen 0.20', () => {
         expect(rechercheBilanz(historie, verschoben).gesamt).toBe(0);
         expect(marktRechercheStatus(verschoben, null, heute, [verschoben], historie).status).toBe('ungeprueft');
     });
-    it('gleicht Inhalte unabhängig von Reihenfolge, Zeit und Kaufgewichten ab', () => {
+    it('vergleicht Ort und Märkte, nicht Artikel, Zeit und Kaufgewichte', () => {
         const profil = { region: 'Essen', maerkte: [markt], artikel: [{ id: 'a', name: 'Milch', wunsch: '2 l' }, { id: 'b', name: 'Brot' }] };
         const stand = profilStand(profil);
         expect(profilStand({ ...profil, erzeugt: 'morgen', artikel: [...profil.artikel].reverse().map(a => ({ ...a, gewicht: 3 })) })).toBe(stand);
         expect(profilStand({ ...profil, region: 'Berlin' })).not.toBe(stand);
-        expect(profilStand(profil, false)).not.toBe(stand);
+        expect(profilStand({ ...profil, artikel: [] })).toBe(stand);
         expect(profilStand({ ...profil, maerkte: [{ ...markt, angebotsseite: 'https://www.rewe.de/marktseite/' }] })).not.toBe(stand);
     });
 });
@@ -71,7 +71,7 @@ describe('Erhaltung lokaler Daten und Einstellungen', () => {
         historie.wert = Array.from({ length: 9 }, () => historie.wert[0]);
         expect(pruefeSicherung(sicherung)).toBe(false);
     });
-    it('speichert die Artikelwahl und erkennt geänderte Produktwünsche', async () => {
+    it('speichert die Artikelwahl; Liste und Wünsche veralten den Auftrag nicht, der Ort schon', async () => {
         await z.starte(); await z.marktSpeichern(markt);
         await z.aufListeSetzen('milch');
         await z.produktwunschSetzen('butter', '250 g');
@@ -81,6 +81,10 @@ describe('Erhaltung lokaler Daten und Einstellungen', () => {
         await z.einstellungSpeichern('rechercheAuftragStand', persoenlichesRechercheprofil().profilStand);
         expect(rechercheAuftragVeraltet()).toBe(false);
         await z.produktwunschSetzen('milch', '2 Liter');
+        await z.aufListeSetzen('eier');
+        await z.abhaken('milch');
+        expect(rechercheAuftragVeraltet()).toBe(false);
+        await z.ortSetzen('45127 Essen');
         expect(rechercheAuftragVeraltet()).toBe(true);
         await z.starte();
         expect(z.zustand.einstellungen.rechercheAuchHaeufig).toBe(false);
