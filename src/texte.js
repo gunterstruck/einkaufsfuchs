@@ -305,6 +305,22 @@ const DE = {
         laufwegMerken: 'Diesen Laufweg merken'
     },
 
+    recherche: {
+        vollstaendig: '🟢 Vollständig geprüft',
+        teilweise: '🟡 Teilweise geprüft',
+        nicht_lesbar: '🔴 Nicht lesbar',
+        ungeprueft: '⚪ Noch nicht geprüft',
+        veraltet: '🕒 Veraltete Prüfung (älter als sieben Tage)',
+        datum: d => `Zuletzt geprüft: ${d}`,
+        treffer: n => `${n} passende, aktuell gültige Angebote`,
+        assistent: name => `KI-Assistent: ${name}`,
+        importTitel: '🦊 Deine Wochenangebote sind da!',
+        summe: (n, v, alle) => `${n} passende Angebote gefunden. ${v} von ${alle} Märkten vollständig geprüft.`,
+        zeile: (h, m, s, n) => `${h} · ${m}: ${s} · ${n} Angebote`,
+        luecken: 'Bei unvollständig, nicht oder veraltet geprüften Märkten können weitere Angebote vorhanden sein. Prüfberichte sind Angaben der KI; EinkaufsFuchs prüft Format und Quelle.',
+        listenhinweis: (n, v, alle) => `🏷️ ${n} Angebote · ${v} von ${alle} Märkten vollständig geprüft`
+    },
+
     angebote: {
         sonstigerLaden: 'Sonstiger Laden',
         nameUndAdresse: 'Name des Ladens und genaue Adresse',

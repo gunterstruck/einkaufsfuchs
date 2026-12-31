@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.17.2-orange)
+![Version](https://img.shields.io/badge/Version-0.18.0-orange)
 
 **Tippen statt Tippen.**
 
@@ -389,6 +389,17 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.18.0
+
+- **Jede Filiale zeigt ihren Prüfstand.** Vollständig, teilweise, nicht lesbar,
+  ungeprüft oder älter als sieben Tage – mit Datum, Quelle und KI-Assistent.
+- **Ergebnis direkt aus der Zwischenablage.** Antippen übernimmt kopierbares
+  JSON, auch aus einem Markdown-Codeblock; Einfügen von Hand und Dateien bleiben.
+- **Offene Lücken bleiben sichtbar.** Nach dem Import erscheint die Übersicht;
+  ein kurzer Hinweis auf der Liste öffnet sie erneut. Alte Ergebnisdateien bleiben lesbar.
+
+Technischer Vertrag und Prüfungen: [docs/RECHERCHE.md](docs/RECHERCHE.md).
+
 ## Neu in 0.17.2
 
 - **Besser zu finden und zu teilen.** Titel, Beschreibung und Vorschau für Suchmaschinen und Messenger; unter „Mehr“ steht ein Link zur Fuchs-Familie.
@@ -454,7 +465,7 @@ in den normalen Listenexport aufgenommen.
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.17.2):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.18.0):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis

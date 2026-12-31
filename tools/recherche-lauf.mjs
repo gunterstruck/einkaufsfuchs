@@ -1,0 +1,66 @@
+/** Mobile Abnahme der bewussten KI-Brücke. Keine Händler werden kontaktiert. */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium, devices } from 'playwright';
+import { warteBis } from './warten.mjs';
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const url = 'http://localhost:8137/';
+const server = spawn(process.execPath, ['tools/server.mjs'], { env: { ...process.env, PORT: '8137' }, stdio: 'ignore' });
+let browser;
+let checks = 0;
+const ok = (bedingung, satz) => { assert.ok(bedingung, satz); console.log('✓ ' + satz); checks++; };
+const errors = [], fremd = [];
+try {
+    for (let i = 0; i < 50; i++) { try { await fetch(url); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+    browser = await chromium.launch(process.env.FOXI_CHROMIUM ? { executablePath: process.env.FOXI_CHROMIUM } : {});
+    const kontext = await browser.newContext({ ...devices['iPhone 13'], permissions: ['clipboard-read', 'clipboard-write'] });
+    const p = await kontext.newPage();
+    p.on('pageerror', e => errors.push(String(e)));
+    p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    p.on('request', r => { if (!r.url().startsWith(url) && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) fremd.push(r.url()); });
+    await p.goto(url, { waitUntil: 'networkidle' });
+    await warteBis(p, async () => (await import('./src/zustand.js')).zustand.bereit, 'App geladen');
+    await p.evaluate(async () => {
+        const z = await import('./src/zustand.js');
+        await z.marktSpeichern({ id: 'm1', haendler: 'REWE', markt: 'Weg 1, 45136 Essen', angebotsseite: 'https://www.rewe.de/angebote/' });
+        await z.marktSpeichern({ id: 'm2', haendler: 'Lidl', markt: 'Weg 2, 45136 Essen', angebotsseite: 'https://www.lidl.de/' });
+        const tag = new Date().toLocaleDateString('sv-SE');
+        const daten = { typ: 'foxi-angebote', version: 3, demo: false, profilId: 'foxi-persoenlich', erzeugt: new Date().toISOString(), assistent: 'ChatGPT',
+            marktPruefungen: [{ marktId: 'm1', haendler: 'REWE', status: 'vollstaendig', geprueftAm: tag, grund: '', quelle: 'https://www.rewe.de/angebote/' }], angebote: [] };
+        await navigator.clipboard.writeText('```json\n' + JSON.stringify(daten) + '\n```');
+    });
+    await p.locator('#tab-mehr').click();
+    await p.locator('.meine-maerkte summary').click();
+    ok(await p.getByText('⚪ Noch nicht geprüft', { exact: true }).count() === 2, 'Neue Märkte sind ungeprüft');
+    await p.evaluate(async () => (await import('./src/ui/angebote.js')).ergebnisEinfuegen());
+    ok(await p.getByRole('dialog').textContent().then(s => s.includes('1 von 2 Märkten vollständig geprüft')), 'Zwischenablage mit Codeblock zeigt Importzusammenfassung');
+    await p.getByRole('button', { name: 'Fertig', exact: true }).click();
+    ok(await p.getByText('🟢 Vollständig geprüft', { exact: true }).count() === 1, 'Null Treffer können vollständig geprüft sein');
+    await p.locator('#tab-liste').click();
+    ok(await p.locator('.recherche-listenhinweis').textContent().then(s => s.includes('1 von 2')), 'Liste zeigt dezenten anklickbaren Prüfhinweis');
+    await p.locator('.recherche-listenhinweis').click();
+    ok(await p.getByRole('dialog').count() === 1, 'Hinweis öffnet dieselbe Übersicht');
+    await p.getByRole('button', { name: 'Fertig', exact: true }).click();
+    await p.reload({ waitUntil: 'networkidle' });
+    ok(await p.locator('.recherche-listenhinweis').textContent().then(s => s.includes('1 von 2')), 'Prüfbericht überlebt Neustart');
+    await p.evaluate(() => Object.defineProperty(navigator.clipboard, 'readText', { configurable: true, value: async () => { throw new DOMException('Denied', 'NotAllowedError'); } }));
+    await p.evaluate(async () => (await import('./src/ui/angebote.js')).ergebnisEinfuegen());
+    ok(await p.locator('textarea').count() === 1, 'Verweigerte Zwischenablage bietet manuelles Einfügen');
+    await p.locator('textarea').fill('{kaputt');
+    await p.getByRole('button', { name: 'Angebote übernehmen', exact: true }).click();
+    ok(await p.locator('textarea').inputValue() === '{kaputt', 'Ungültiges JSON bleibt zur Korrektur stehen');
+    await p.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+    const bilder = process.env.FOXI_BILDER || join(tmpdir(), 'foxi-recherche-bilder');
+    mkdirSync(bilder, { recursive: true });
+    await p.locator('#tab-mehr').click();
+    if (!await p.locator('.meine-maerkte').evaluate(el => el.open)) await p.locator('.meine-maerkte summary').click();
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobile Ansicht ohne horizontalen Überlauf');
+    await p.screenshot({ path: join(bilder, 'recherche-tag.png') });
+    await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await p.screenshot({ path: join(bilder, 'recherche-nacht.png') });
+    ok(errors.length === 0, 'Keine JavaScript- oder CSP-Fehler: ' + errors.join('; '));
+    ok(fremd.length === 0, 'Keine fremden Netzwerkanfragen');
+    console.log(`${checks}/${checks} Recherche-Prüfungen bestanden. Bilder: ${bilder}`);
+} finally { await browser?.close(); server.kill(); }

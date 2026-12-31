@@ -23,7 +23,7 @@ import { chromium, devices } from 'playwright';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wurzel = join(hier, '..');
-const bilder = join(wurzel, 'docs', 'bilder');
+const bilder = process.env.FOXI_BILDER || join(wurzel, 'docs', 'bilder');
 const HAFEN = Number(process.env.PORT || 8123);
 const ADRESSE = `http://localhost:${HAFEN}/`;
 

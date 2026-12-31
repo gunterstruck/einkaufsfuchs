@@ -25,7 +25,7 @@ import {
 } from './teilen.js';
 import {
     aktuelleAngebote, rechercheAuftragKopieren, rechercheAuftragSenden, kannAnAppSenden, ergebnisEinfuegen,
-    ergebnisdateiEinlesen, zeigeAngebotsEinfuehrung
+    ergebnisdateiEinlesen, zeigeAngebotsEinfuehrung, marktStatusElement
 } from './angebote.js';
 
 let behaelter = null;
@@ -517,6 +517,7 @@ function maerkteBereich() {
             haken.addEventListener('change', () => marktAktivSetzen(markt.id, haken.checked));
             const text = document.createElement('span');
             text.textContent = `${markt.haendler} · ${markt.markt}`;
+            text.append(marktStatusElement(markt));
             const entfernen = knopf('Entfernen', () => marktLoeschen(markt.id));
             entfernen.className = 'link-knopf';
             zeile.append(haken, text, entfernen);

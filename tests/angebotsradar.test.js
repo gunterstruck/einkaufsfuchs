@@ -89,7 +89,7 @@ describe('Agentenauftrag', () => {
         expect(auftrag).toContain('aldi-nord.de');
         expect(auftrag).toContain('rewe.de');
         expect(auftrag).toContain('demo-45136-essen');
-        expect(auftrag).toContain('"version": 2');
+        expect(auftrag).toContain('"version": 3');
     });
 });
 
@@ -443,7 +443,7 @@ describe('Auftrag mit Preiswegen', () => {
         expect(auftrag).toContain('- ALDI Nord: Die Wochenangebote gelten');
         expect(auftrag).toContain('- ALDI Nord: Nach dem Cookie-Hinweis');
         expect(auftrag).toContain('- ALDI Süd: Die Seite nennt den Zeitraum');
-        expect(auftrag).toContain('- REWE: Bei der Prüfung stand vor der Seite eine Sicherheitsabfrage');
+        expect(auftrag).toContain('- REWE: Filialbezogene Marktseite');
         expect(auftrag).not.toContain('- Lidl:');
         expect(auftrag).not.toContain('- EDEKA:');
     });
@@ -477,7 +477,7 @@ describe('Auftrag mit Preiswegen', () => {
         expect(beispiel.angebote[0].haendler).toBe('PENNY');
         expect(beispiel.angebote[0].markt).toBe('Beispielweg 1, Essen');
         expect(beispiel.angebote[0].quelle).toBe('https://www.penny.de/angebote/');
-        expect(pruefeAngebotsergebnis({ ...beispiel, erzeugt: '2026-09-01T08:00:00Z',
+        expect(pruefeAngebotsergebnis({ ...beispiel, erzeugt: '2026-09-01T08:00:00Z', marktPruefungen: [],
             angebote: [{ ...beispiel.angebote[0], gueltigVon: '2026-09-01', gueltigBis: '2026-09-06' }] }).gueltig).toBe(true);
     });
 });

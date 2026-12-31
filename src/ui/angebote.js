@@ -14,6 +14,7 @@ import {
     filialenZuordnen,
     persoenlichesAngebotsprofil,
     gruppiereAngebote,
+    leseRechercheJson, rechercheUebersicht, marktRechercheStatus,
     pruefeAngebotsergebnis
 } from '../angebotsradar.js';
 import {
@@ -23,7 +24,7 @@ import {
 } from '../zustand.js';
 import { maerkte } from '../zustand.js';
 import { t } from '../texte.js';
-import { zeigeDialog } from './dialog.js';
+import { zeigeDialog, schliesseDialog } from './dialog.js';
 import { melde } from './schale.js';
 import { kopiereText } from './teilen.js';
 
@@ -105,7 +106,7 @@ export async function rechercheAuftragKopieren() {
     return true;
 }
 
-async function ergebnisUebernehmen(eingelesen) {
+export async function ergebnisUebernehmen(eingelesen) {
     /* Erst die Filialen zuordnen, dann prüfen: Die Quellenprüfung eines
        sonstigen Ladens sucht dessen hinterlegte Seite über die Filiale –
        in der Schreibweise, die in „Meine Märkte" steht. */
@@ -121,10 +122,15 @@ async function ergebnisUebernehmen(eingelesen) {
         gruppiereAngebote(aktiveAngebote(daten, new Date(), maerkte())).length,
         ausgelassen
     ));
+    zeigeRechercheZusammenfassung();
     return true;
 }
 
-export function ergebnisEinfuegen() {
+export async function ergebnisEinfuegen() {
+    try {
+        const text = await navigator.clipboard.readText();
+        if (await ergebnisUebernehmen(leseRechercheJson(text))) return;
+    } catch { /* Berechtigung verweigert oder kein JSON: von Hand einfügen. */ }
     const feld = document.createElement('textarea');
     feld.className = 'dialog-text angebote-eingabe';
     feld.rows = 12;
@@ -139,9 +145,10 @@ export function ergebnisEinfuegen() {
         knoepfe: [{
             text: t('angebote.uebernehmen'),
             betont: true,
+            offenLassen: true,
             wirkung: async () => {
                 try {
-                    await ergebnisUebernehmen(JSON.parse(feld.value));
+                    await ergebnisUebernehmen(leseRechercheJson(feld.value));
                 } catch {
                     melde(t('angebote.ergebnisUngueltig'));
                 }
@@ -166,13 +173,41 @@ export function ergebnisdateiEinlesen() {
             return;
         }
         try {
-            await ergebnisUebernehmen(JSON.parse(await datei.text()));
+            await ergebnisUebernehmen(leseRechercheJson(await datei.text()));
         } catch {
             melde(t('angebote.ergebnisUngueltig'));
         }
     });
 
     feld.click();
+}
+
+export function marktStatusElement(markt) {
+    const status = marktRechercheStatus(markt, angebotsergebnis(), new Date(), maerkte());
+    const block = document.createElement('div');
+    block.className = 'markt-pruefung small';
+    block.append(absatz(t(`recherche.${status.status}`)));
+    if (status.geprueftAm) block.append(absatz(t('recherche.datum', status.geprueftAm)));
+    block.append(absatz(t('recherche.treffer', status.angebote)));
+    if (status.grund) block.append(absatz(status.grund));
+    if (status.assistent) block.append(absatz(t('recherche.assistent', status.assistent)));
+    if (status.quelle) block.append(externerLink(t('angebote.quelle'), status.quelle));
+    return block;
+}
+
+export function zeigeRechercheZusammenfassung() {
+    const u = rechercheUebersicht(angebotsergebnis(), maerkte());
+    const liste = document.createElement('ul');
+    liste.className = 'recherche-zusammenfassung';
+    for (const markt of u.filialen) {
+        const zeile = document.createElement('li');
+        zeile.textContent = t('recherche.zeile', markt.haendler, markt.markt, t(`recherche.${markt.status}`), markt.angebote);
+        liste.append(zeile);
+    }
+    zeigeDialog({ titel: t('recherche.importTitel'), koerper: [
+        absatz(t('recherche.summe', u.angebote, u.vollstaendig, u.filialen.length)), liste,
+        absatz(t('recherche.luecken'), 'muted small')
+    ], knoepfe: [{ text: t('menge.fertig'), wirkung: schliesseDialog }] });
 }
 
 export function aktuelleAngebote() {

@@ -1046,6 +1046,10 @@ drei Sätzen:
 
 ## 14. Alltag und Zuverlässigkeit (0.13.0)
 
+Die Weiterentwicklung ab 0.18 ist in [RECHERCHE.md](RECHERCHE.md) beschrieben:
+Prüfberichte statt vermuteter Vollständigkeit; jede Filiale wird bei jedem
+Durchlauf erneut geprüft. Frühere Zugriffsprobleme sind keine dauerhafte Sperre.
+
 Die erste Befüllung schreibt Kategorien, Artikel, Rezepte und Abschlussmarkierung gemeinsam in einer IndexedDB-Transaktion. Fehlt die Markierung nach einem früheren Abbruch, werden nur fehlende Datensätze ergänzt. Vorhandene Haushaltsdaten bleiben bestehen. Eine synchron scheiternde Schreibarbeit bricht die ganze Transaktion ab.
 
 Updates dürfen keinen geöffneten Editor verwerfen. Deshalb verwendet der Worker kein skipWaiting und navigiert keine Fenster. Der neue Cache wird vorbereitet, die Aktivierung wartet auf das Schließen aller alten Fenster. Auch die Startseite kommt aus dem aktiven Cache, damit neue HTML-Dateien nicht mit alten Modulen vermischt werden.

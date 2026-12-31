@@ -1386,3 +1386,9 @@ body:has(.ef-weg-leiste:not([hidden])) .toast {
 
 .stand-aenderung { display: flex; align-items: center; gap: 0.6rem; margin-block-start: 1rem; min-height: 44px; }
 .stand-aenderung input { width: 1.3rem; height: 1.3rem; }
+/* Recherche bleibt eine Nebeninformation; alle Zustände tragen lesbaren Text. */
+.markt-pruefung { margin-top: .5rem; overflow-wrap: anywhere; }
+.markt-pruefung p { margin: .2rem 0; }
+.recherche-listenhinweis { display: block; max-width: 100%; margin: .5rem 0 1rem; text-align: left; }
+.recherche-zusammenfassung { padding-left: 1.2rem; }
+.recherche-zusammenfassung li { margin-bottom: .7rem; overflow-wrap: anywhere; }

@@ -12,7 +12,7 @@
 export const ANGEBOTSPROFIL_TYP = 'foxi-angebotsprofil';
 export const ANGEBOTSPROFIL_VERSION = 1;
 export const ANGEBOTSERGEBNIS_TYP = 'foxi-angebote';
-export const ANGEBOTSERGEBNIS_VERSION = 2;
+export const ANGEBOTSERGEBNIS_VERSION = 3;
 
 /**
  * Die acht Händler – und was man über ihre Angebotsseiten **gemessen** weiß.
@@ -47,7 +47,7 @@ export const HAENDLER = Object.freeze([
     },
     {
         name: 'REWE', url: 'https://www.rewe.de/angebote/', host: 'rewe.de', marktgebunden: true,
-        hinweis: 'Bei der Prüfung stand vor der Seite eine Sicherheitsabfrage (HTTP 403). Kommt sie bei dir auch, nicht umgehen – dann in nichtGelesen.'
+        hinweis: 'Filialbezogene Marktseite und deren Angebote aktuell prüfen. Frühere Sicherheitsabfragen sagen nichts über die heutige Lesbarkeit aus. Technische Zugriffsbeschränkungen nicht umgehen.'
     },
     {
         name: 'EDEKA', url: 'https://www.edeka.de/angebote/', host: 'edeka.de', marktgebunden: true,
@@ -305,6 +305,10 @@ export function alsAngebotsauftrag(profil = demoAngebotsprofil()) {
         profilId: profil.profilId,
         demo: Boolean(profil.demo),
         erzeugt: 'ISO-8601-Zeitpunkt',
+        assistent: 'Name des verwendeten KI-Assistenten, sofern bekannt',
+        marktPruefungen: profilMaerkte.map(m => ({ marktId: m.id, haendler: m.haendler,
+            status: 'vollstaendig', geprueftAm: 'JJJJ-MM-TT', grund: '',
+            quelle: sichereAngebotsseite(m.angebotsseite) || HAENDLER.find(h => h.name === m.haendler)?.url || '' })),
         angebote: [
             {
                 artikelId: 'milch',
@@ -361,6 +365,10 @@ export function alsAngebotsauftrag(profil = demoAngebotsprofil()) {
         '',
         'Aufgabe:',
         'Prüfe für jede Filiale im Eingabeprofil die aktuell gültigen und bereits veröffentlichten Wochenangebote.',
+        'Führe bei jedem Durchlauf eine aktuelle Internetrecherche durch. Sämtliche aktivierten Filialen erneut prüfen; frühere Rechercheerfahrungen sind ausschließlich Orientierung, niemals eine dauerhafte Sperre.',
+        'Bevorzuge offizielle filialbezogene Angebotsseiten. Prüfe bei Bedarf alternative öffentliche Händlerseiten und Prospekte desselben Händlers; bildbasierte Prospekte auswerten, sofern technisch möglich. Keine technischen Zugriffsbeschränkungen umgehen.',
+        'Unterscheide fehlende passende Angebote von fehlendem Zugriff. Keine Preise oder Verfügbarkeiten erfinden.',
+        'Für jede Filiale einen Prüfbericht in marktPruefungen zurückgeben: marktId und haendler aus dem Profil, status vollstaendig, teilweise oder nicht_lesbar; geprueftAm als JJJJ-MM-TT, grund (bei Einschränkung verpflichtend) und die tatsächlich verwendete offizielle quelle. Falls keine Seite erreichbar ist, quelle leer lassen. Vollständig bedeutet alle zugänglichen Angebotsbereiche der Filiale geprüft, auch bei null Treffern. Nenne deinen Assistentennamen, sofern bekannt.',
         'Suche ausschließlich nach Angeboten, die zu den Artikeln im Profil passen. Andere Angebote verwerfen.',
         '',
         ...preiswege,
@@ -377,7 +385,7 @@ export function alsAngebotsauftrag(profil = demoAngebotsprofil()) {
         '6. Falls kein passendes Angebot existiert, gib eine leere Angebotsliste zurück.',
         '   Nicht lesbare Filialen stehen in nichtGelesen, je Eintrag {"haendler": …, "markt": …, "grund": …}; grund kurz, zum Beispiel „Seite abgewiesen (403)“ oder „Marktwahl nicht möglich“.',
         '7. Erzeuge nach Möglichkeit eine Datei namens „foxi-angebote-JJJJ-MM-TT.json“ mit dem Ergebnis.',
-        '8. Falls du keine Datei erzeugen kannst, antworte ausschließlich mit dem gültigen JSON – ohne Markdown, Einleitung oder Nachsatz.',
+        '8. Stelle das Ergebnis zusätzlich als vollständig kopierbares JSON bereit. Falls du keine Datei erzeugen kannst, antworte ausschließlich mit dem gültigen JSON – ohne Markdown, Einleitung oder Nachsatz.',
         '',
         'Ausgabeformat:',
         JSON.stringify(beispiel, null, 2),
@@ -402,13 +410,14 @@ function lokalerTag(datum) {
     return `${datum.getFullYear()}-${zwei(datum.getMonth() + 1)}-${zwei(datum.getDate())}`;
 }
 
-function istOffizielleQuelle(wert, angebot, maerkte) {
+export function istOffizielleQuelle(wert, angebot, maerkte = []) {
     try {
         const adresse = new URL(wert);
         if (!sichereAngebotsseite(wert)) return false;
         const eigeneQuelle = maerkte.some(m => m.haendler === angebot.haendler && m.markt === angebot.markt && sichereAngebotsseite(m.angebotsseite) && new URL(m.angebotsseite).hostname === adresse.hostname);
         if (eigeneQuelle) return true;
-        return OFFIZIELLE_HOSTS.some(
+        const hosts = HAENDLER.filter(h => h.name === angebot.haendler).map(h => h.host);
+        return hosts.some(
             (host) => adresse.hostname === host || adresse.hostname.endsWith(`.${host}`)
         );
     } catch {
@@ -471,7 +480,55 @@ export function pruefeAngebotsergebnis(daten, maerkte = []) {
         return { gueltig: false, grund: 'kaputt' };
     }
     if (!istNichtGelesenGueltig(daten.nichtGelesen)) return { gueltig: false, grund: 'kaputt' };
+    if (!pruefberichteGueltig(daten, maerkte)) return { gueltig: false, grund: 'kaputt' };
     return { gueltig: true, grund: null };
+}
+
+/** Berichte sind Aussagen der KI, keine unabhängige Bestätigung des Händlers. */
+export function pruefberichteGueltig(daten, maerkte = []) {
+    if (daten.assistent !== undefined && (typeof daten.assistent !== 'string' || daten.assistent.length > 80)) return false;
+    if (daten.profilStand !== undefined && !istText(daten.profilStand, 100000)) return false;
+    if (daten.marktPruefungen === undefined) return true;
+    if (!Array.isArray(daten.marktPruefungen) || daten.marktPruefungen.length > 200) return false;
+    const ids = new Set();
+    const profil = daten.demo === true ? DEMO_MAERKTE : maerkte;
+    return daten.marktPruefungen.every(p => {
+        if (!p || !istText(p.marktId, 100) || ids.has(p.marktId)) return false;
+        ids.add(p.marktId);
+        const markt = profil.find(m => m.id === p.marktId && m.haendler === p.haendler);
+        if (!markt || !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(p.status) || !istDatum(p.geprueftAm)) return false;
+        if (p.geprueftAm > lokalerTag(new Date()) || p.geprueftAm > lokalerTag(new Date(daten.erzeugt))) return false;
+        if (typeof p.grund !== 'string' || p.grund.length > 300 || (p.status !== 'vollstaendig' && !p.grund.trim())) return false;
+        return (p.quelle === '' && p.status === 'nicht_lesbar') || istOffizielleQuelle(p.quelle, markt, profil);
+    });
+}
+
+export function leseRechercheJson(text) {
+    if (typeof text !== 'string' || text.length > 256 * 1024) throw new Error('JSON');
+    const sauber = text.replace(/^\uFEFF/, '').trim();
+    try { return JSON.parse(sauber); } catch { /* Ein eindeutig abgegrenzter JSON-Codeblock. */ }
+    const bloecke = [...sauber.matchAll(/```(?:json)?\s*\n([\s\S]*?)\n```/gi)];
+    if (bloecke.length !== 1) throw new Error('JSON');
+    return JSON.parse(bloecke[0][1]);
+}
+
+export function marktRechercheStatus(markt, daten, heute = new Date(), maerkte = []) {
+    const gueltig = pruefeAngebotsergebnis(daten, maerkte).gueltig && !daten.demo;
+    const bericht = gueltig ? daten.marktPruefungen?.find(p => p.marktId === markt.id && p.haendler === markt.haendler) : null;
+    const alt = gueltig ? daten.nichtGelesen?.find(p => p.haendler === markt.haendler && p.markt === markt.markt) : null;
+    const status = bericht?.status || (alt ? 'nicht_lesbar' : 'ungeprueft');
+    const datum = bericht?.geprueftAm || (alt ? daten.erzeugt.slice(0, 10) : '');
+    const alter = datum ? (Date.parse(`${lokalerTag(heute)}T00:00:00Z`) - Date.parse(`${datum}T00:00:00Z`)) / 86400000 : 0;
+    return { status: alter > 7 ? 'veraltet' : status, letzterStatus: status, geprueftAm: datum,
+        grund: bericht?.grund || alt?.grund || '', quelle: bericht?.quelle || '', assistent: gueltig ? daten.assistent || '' : '',
+        angebote: gueltig ? gruppiereAngebote(aktiveAngebote(daten, heute, maerkte).filter(a => a.haendler === markt.haendler && a.markt === markt.markt)).length : 0 };
+}
+
+export function rechercheUebersicht(daten, maerkte, heute = new Date()) {
+    const filialen = maerkte.filter(m => m.aktiv !== false).map(m => ({ ...m, ...marktRechercheStatus(m, daten, heute, maerkte) }));
+    return { filialen, vollstaendig: filialen.filter(m => m.status === 'vollstaendig').length,
+        angebote: daten?.demo ? 0 : gruppiereAngebote(aktiveAngebote(daten, heute, maerkte)
+            .filter(a => filialen.some(m => m.haendler === a.haendler && m.markt === a.markt))).length };
 }
 
 export function aktiveAngebote(daten, heute = new Date(), maerkte = []) {
