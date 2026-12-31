@@ -35,9 +35,10 @@ oder II hält. Grundsatz I ist außerdem **technisch erzwungen**, nicht nur
 zugesagt – siehe Kapitel 5.
 
 Ein Nebeneffekt, der oft übersehen wird: Grundsatz I macht die App
-*billiger*, nicht teurer. Kein Server, keine Datenschutzerklärung, keine
-Auftragsverarbeitung, keine Betriebskosten, kein Wartungsvertrag. Das ist
-der Grund, warum sie verschenkt werden kann.
+*billiger*, nicht teurer. Kein Server, keine Auftragsverarbeitung, keine
+Betriebskosten, kein Wartungsvertrag – und eine kurze Datenschutzerklärung
+(`datenschutz.html`), weil es kaum etwas zu erklären gibt. Das ist der Grund,
+warum sie verschenkt werden kann.
 
 ---
 
