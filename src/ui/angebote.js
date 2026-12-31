@@ -20,6 +20,7 @@ import {
 import {
     angebotsergebnis, zustand, offeneEintraege, alleArtikel, aktiveMaerkte, ort,
     angebotsergebnisSetzen,
+    einstellungSpeichern,
     angebotseinfuehrungAbschliessen
 } from '../zustand.js';
 import { maerkte } from '../zustand.js';
@@ -27,6 +28,7 @@ import { t } from '../texte.js';
 import { zeigeDialog, schliesseDialog } from './dialog.js';
 import { melde } from './schale.js';
 import { kopiereText } from './teilen.js';
+import { profilStand, rechercheBilanz } from '../recherche.js';
 
 const MAX_DATEIGROESSE = 256 * 1024;
 
@@ -34,7 +36,7 @@ export function demoAuftragAlsText() {
     return alsAngebotsauftrag(demoAngebotsprofil());
 }
 
-export function persoenlicherAuftragAlsText() {
+export function persoenlichesRechercheprofil() {
     const offen = offeneEintraege();
     const ids = new Set();
     const artikel = [];
@@ -47,10 +49,46 @@ export function persoenlicherAuftragAlsText() {
     const oft = alleArtikel()
         .filter((stamm) => !ids.has(stamm.id) && (stamm.zaehler > 0 || stamm.standardWunsch))
         .sort((a, b) => (b.zaehler || 0) - (a.zaehler || 0));
-    for (const stamm of oft.slice(0, Math.max(0, 30 - artikel.length))) {
+    for (const stamm of (zustand.einstellungen.rechercheAuchHaeufig === false ? [] : oft.slice(0, Math.max(0, 30 - artikel.length)))) {
         artikel.push({ id: stamm.id, name: stamm.name, wunsch: stamm.standardWunsch || '', gewicht: stamm.zaehler || 1, haeufigkeit: 'häufig gekauft' });
     }
-    return alsAngebotsauftrag(persoenlichesAngebotsprofil({ region: ort(), maerkte: aktiveMaerkte(), artikel }));
+    const profil = persoenlichesAngebotsprofil({ region: ort(), maerkte: aktiveMaerkte(), artikel });
+    profil.profilStand = profilStand(profil, zustand.einstellungen.rechercheAuchHaeufig !== false);
+    return profil;
+}
+
+export function persoenlicherAuftragAlsText() {
+    return alsAngebotsauftrag(persoenlichesRechercheprofil());
+}
+
+export function rechercheAuftragVeraltet() {
+    return Boolean(zustand.einstellungen.rechercheAuftragStand && zustand.einstellungen.rechercheAuftragStand !== persoenlichesRechercheprofil().profilStand);
+}
+
+/** Die Datenübersicht steht vor den Übergabeknöpfen – auch in der Einführung. */
+export function rechercheDatenElement() {
+    const block = document.createElement('div'); block.className = 'recherche-daten';
+    const zahlen = absatz('');
+    const aktualisieren = () => {
+        const profil = persoenlichesRechercheprofil();
+        const aktuell = profil.artikel.filter(a => a.haeufigkeit === 'aktuell auf der Liste').length;
+        zahlen.textContent = t('recherche.daten', profil.maerkte.length, aktuell, profil.artikel.length - aktuell, profil.region || t('recherche.keinOrt'));
+    };
+    block.append(zahlen);
+    for (const auchHaeufig of [true, false]) {
+        const label = document.createElement('label'), feld = document.createElement('input');
+        feld.type = 'radio'; feld.name = `recherche-umfang-${crypto.randomUUID()}`;
+        // Derselbe Gruppenname innerhalb dieses Elements, getrennt von einem offenen Dialog.
+        feld.name = block.dataset.gruppe ||= feld.name;
+        feld.checked = (zustand.einstellungen.rechercheAuchHaeufig !== false) === auchHaeufig;
+        feld.addEventListener('change', async () => {
+            if (!feld.checked) return;
+            await einstellungSpeichern('rechercheAuchHaeufig', auchHaeufig); aktualisieren();
+        });
+        label.append(feld, document.createTextNode(t(auchHaeufig ? 'recherche.auchHaeufig' : 'recherche.nurListe'))); block.append(label);
+    }
+    block.append(absatz(t('recherche.datenHinweis'), 'muted small'));
+    aktualisieren(); return block;
 }
 
 /** Kann dieses Gerät Text an eine andere App übergeben? Am Handy ja – dort
@@ -76,9 +114,11 @@ export async function rechercheAuftragSenden() {
         melde(t('angebote.keineMaerkte'));
         return false;
     }
-    const text = persoenlicherAuftragAlsText();
+    const profil = persoenlichesRechercheprofil();
+    const text = alsAngebotsauftrag(profil);
     if (!kannAnAppSenden()) {
         await kopiereText(text, t('angebote.auftragKopiert'), t('angebote.auftragTitel'));
+        await einstellungSpeichern('rechercheAuftragStand', profil.profilStand);
         return true;
     }
     try {
@@ -90,6 +130,7 @@ export async function rechercheAuftragSenden() {
            seiner eigenen Ersatzkette bis zum Text zum Mitnehmen. */
         await kopiereText(text, t('angebote.auftragKopiert'), t('angebote.auftragTitel'));
     }
+    await einstellungSpeichern('rechercheAuftragStand', profil.profilStand);
     return true;
 }
 
@@ -98,15 +139,17 @@ export async function rechercheAuftragKopieren() {
         melde(t('angebote.keineMaerkte'));
         return false;
     }
+    const profil = persoenlichesRechercheprofil();
     await kopiereText(
-        persoenlicherAuftragAlsText(),
+        alsAngebotsauftrag(profil),
         t('angebote.auftragKopiert'),
         t('angebote.auftragTitel')
     );
+    await einstellungSpeichern('rechercheAuftragStand', profil.profilStand);
     return true;
 }
 
-export async function ergebnisUebernehmen(eingelesen) {
+export async function ergebnisUebernehmen(eingelesen, bestaetigt = false) {
     /* Erst die Filialen zuordnen, dann prüfen: Die Quellenprüfung eines
        sonstigen Ladens sucht dessen hinterlegte Seite über die Filiale –
        in der Schreibweise, die in „Meine Märkte" steht. */
@@ -115,14 +158,25 @@ export async function ergebnisUebernehmen(eingelesen) {
         melde(t('angebote.ergebnisUngueltig'));
         return false;
     }
-    await angebotsergebnisSetzen(daten);
+    const veraltet = Boolean(daten.profilStand && daten.profilStand !== persoenlichesRechercheprofil().profilStand);
+    const aelter = angebotsergebnis() && Date.parse(daten.erzeugt) < Date.parse(angebotsergebnis().erzeugt);
+    if ((veraltet || aelter) && !bestaetigt) {
+        zeigeDialog({ titel: t('recherche.altesErgebnis'), koerper: [absatz(t('recherche.altesErgebnisText'))], knoepfe: [{
+            text: t('recherche.trotzdem'), betont: true, wirkung: () => ergebnisUebernehmen(eingelesen, true)
+        }] });
+        return true;
+    }
+    daten.profilVeraltet = veraltet;
+    if (daten.marktPruefungen) daten.marktPruefungen = daten.marktPruefungen.map(p => ({ ...p,
+        markt: maerkte().find(m => m.id === p.marktId && m.haendler === p.haendler)?.markt || '' }));
+    const wiederLesbar = await angebotsergebnisSetzen(daten, !veraltet);
     await angebotseinfuehrungAbschliessen();
     melde(t(
         'angebote.ergebnisUebernommen',
         gruppiereAngebote(aktiveAngebote(daten, new Date(), maerkte())).length,
         ausgelassen
     ));
-    zeigeRechercheZusammenfassung();
+    zeigeRechercheZusammenfassung(wiederLesbar);
     return true;
 }
 
@@ -183,7 +237,7 @@ export function ergebnisdateiEinlesen() {
 }
 
 export function marktStatusElement(markt) {
-    const status = marktRechercheStatus(markt, angebotsergebnis(), new Date(), maerkte());
+    const status = marktRechercheStatus(markt, angebotsergebnis(), new Date(), maerkte(), zustand.einstellungen.rechercheHistorie || []);
     const block = document.createElement('div');
     block.className = 'markt-pruefung small';
     block.append(absatz(t(`recherche.${status.status}`)));
@@ -192,10 +246,23 @@ export function marktStatusElement(markt) {
     if (status.grund) block.append(absatz(status.grund));
     if (status.assistent) block.append(absatz(t('recherche.assistent', status.assistent)));
     if (status.quelle) block.append(externerLink(t('angebote.quelle'), status.quelle));
+    const historie = (zustand.einstellungen.rechercheHistorie || []).filter(p => p.marktId === markt.id && p.markt === markt.markt && p.haendler === markt.haendler);
+    const bilanz = rechercheBilanz(historie, markt);
+    if (bilanz.gesamt) {
+        const details = document.createElement('details'), summary = document.createElement('summary');
+        summary.textContent = t('recherche.bilanz', bilanz.erfolgreich, bilanz.gesamt, bilanz.teilweise);
+        const liste = document.createElement('ul');
+        for (const p of [...historie].reverse()) {
+            const zeile = document.createElement('li');
+            zeile.textContent = `${p.geprueftAm} · ${t(`recherche.${p.status}`)}${p.assistent ? ' · ' + p.assistent : ''}${p.grund ? ' · ' + p.grund : ''}`;
+            liste.append(zeile);
+        }
+        details.append(summary, liste); block.append(details);
+    }
     return block;
 }
 
-export function zeigeRechercheZusammenfassung() {
+export function zeigeRechercheZusammenfassung(wiederLesbar = []) {
     const u = rechercheUebersicht(angebotsergebnis(), maerkte());
     const liste = document.createElement('ul');
     liste.className = 'recherche-zusammenfassung';
@@ -205,7 +272,10 @@ export function zeigeRechercheZusammenfassung() {
         liste.append(zeile);
     }
     zeigeDialog({ titel: t('recherche.importTitel'), koerper: [
+        ...(Array.isArray(wiederLesbar) ? wiederLesbar.map(m => absatz(t('recherche.wiederLesbar', m.haendler, m.markt))) : []),
         absatz(t('recherche.summe', u.angebote, u.vollstaendig, u.filialen.length)), liste,
+        ...(!angebotsergebnis()?.profilStand ? [absatz(t('recherche.profilUnbekannt'), 'muted small')] : []),
+        ...(angebotsergebnis()?.profilVeraltet ? [absatz(t('recherche.altesErgebnisText'), 'muted small')] : []),
         absatz(t('recherche.luecken'), 'muted small')
     ], knoepfe: [{ text: t('menge.fertig'), wirkung: schliesseDialog }] });
 }
@@ -315,6 +385,7 @@ export function zeigeAngebotsEinfuehrung() {
         koerper: [
             absatz(t('angebote.hilfeIntro')),
             absatz(t('angebote.hilfeDatenschutz'), 'angebote-datenschutz'),
+            rechercheDatenElement(),
             schritt(
                 1,
                 t('angebote.schritt1Titel'),

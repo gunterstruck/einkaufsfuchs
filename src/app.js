@@ -112,7 +112,7 @@ async function los() {
         if (grund === 'liste') {
             /* Ein Artikel kam auf die Liste oder ging herunter. Für den
                Katalog heißt das nur: eine Kachel wechselt die Farbe. */
-            alsVeraltetMarkieren('liste');
+            alsVeraltetMarkieren('liste', 'mehr');
             /* Auch der verdeckte Katalog bleibt im DOM. Deshalb dort sofort
                nachziehen; sonst trägt er nach „Liste leeren“ beim nächsten
                Öffnen noch die alten grünen Markierungen. */

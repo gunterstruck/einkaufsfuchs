@@ -28,7 +28,7 @@ export function pruefeSicherung(daten) {
         if (!menge(d.bilder,1000,b => objekt(b) && artikel.has(b.artikelId) && text(b.datenUrl,900000) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.datenUrl)) || !eindeutig(d.bilder,'artikelId')) return false;
         if (!menge(d.einstellungen,30,e => objekt(e) && id(e.schluessel)) || !eindeutig(d.einstellungen,'schluessel')) return false;
         const e = Object.fromEntries(d.einstellungen.map(x => [x.schluessel,x.wert]));
-        const erlaubt = new Set(['modus','katalogVersion','ort','maerkte','angebotsergebnis','angebotseinfuehrungErledigt','wiederkaufSpaeter','laufenderEinkauf','laufwege','teilmarke','empfangeneStaende']);
+        const erlaubt = new Set(['modus','katalogVersion','ort','maerkte','angebotsergebnis','angebotseinfuehrungErledigt','wiederkaufSpaeter','laufenderEinkauf','laufwege','teilmarke','empfangeneStaende','rechercheHistorie','rechercheAuchHaeufig','rechercheAuftragStand']);
         if (Object.keys(e).some(k => !erlaubt.has(k))) return false;
         if (!['basis','experte'].includes(e.modus) || !(text(e.katalogVersion,100) || zahl(e.katalogVersion))) return false;
         if (e.ort !== undefined && !text(e.ort,1000)) return false;
@@ -39,6 +39,17 @@ export function pruefeSicherung(daten) {
             (m.ort !== undefined && !text(m.ort,70)) || (m.marktseite !== undefined &&
                 (!text(m.marktseite,500) || (m.marktseite !== '' && !sichereAngebotsseite(m.marktseite)))))) return false;
         if (e.angebotsergebnis && !pruefeAngebotsergebnis(e.angebotsergebnis, maerkte).gueltig) return false;
+        if (e.rechercheAuchHaeufig !== undefined && typeof e.rechercheAuchHaeufig !== 'boolean') return false;
+        if (e.rechercheAuftragStand !== undefined && !text(e.rechercheAuftragStand,100000)) return false;
+        if (e.rechercheHistorie !== undefined) {
+            if (!menge(e.rechercheHistorie,1600,p => objekt(p) && id(p.marktId) && text(p.haendler,80) && text(p.markt,200) &&
+                ['vollstaendig','teilweise','nicht_lesbar'].includes(p.status) && text(p.geprueftAm,10) && /^\d{4}-\d{2}-\d{2}$/.test(p.geprueftAm) &&
+                Number.isFinite(Date.parse(p.geprueftAm)) && new Date(p.geprueftAm).toISOString().slice(0,10) === p.geprueftAm &&
+                text(p.erzeugt,80) && Number.isFinite(Date.parse(p.erzeugt)) && text(p.grund,300) && text(p.assistent,80) &&
+                text(p.quelle,500) && (p.quelle === '' || sichereAngebotsseite(p.quelle)))) return false;
+            const zaehler = new Map();
+            for (const p of e.rechercheHistorie) { zaehler.set(p.marktId,(zaehler.get(p.marktId)||0)+1); if (zaehler.get(p.marktId)>8) return false; }
+        }
         if (e.angebotseinfuehrungErledigt !== undefined && typeof e.angebotseinfuehrungErledigt !== 'boolean') return false;
         if (e.wiederkaufSpaeter !== undefined && (!objekt(e.wiederkaufSpaeter) || Object.entries(e.wiederkaufSpaeter).some(([k,v]) => !id(k) || !zahl(v)))) return false;
         if (e.laufenderEinkauf && (!objekt(e.laufenderEinkauf) || !id(e.laufenderEinkauf.marktId) || !zahl(e.laufenderEinkauf.gestartet) || !menge(e.laufenderEinkauf.schritte,1000,s => objekt(s) && artikel.has(s.artikelId) && kategorien.has(s.kategorieId) && zahl(s.zeit)))) return false;

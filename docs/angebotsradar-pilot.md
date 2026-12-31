@@ -61,7 +61,7 @@ Grenze hält den Ablauf verständlich und verhindert überraschende Zugriffe.
 ## Was Foxi beim Import prüft
 
 Foxi nimmt Ergebnisse mit der Kennung `foxi-angebote` bis zur aktuellen
-Version 2 an. Jeder Treffer muss unter anderem enthalten:
+Version 3 an. Versionen 1 und 2 bleiben lesbar. Die neuen Filialberichte, der Profilstand und die Recherchehistorie sind in [RECHERCHE.md](RECHERCHE.md) beschrieben. Jeder Treffer muss unter anderem enthalten:
 
 - Foxi-Artikel und konkretes Händlerprodukt
 - Händler und Markt
@@ -70,14 +70,14 @@ Version 2 an. Jeder Treffer muss unter anderem enthalten:
 - Kennzeichnung als genauer Treffer oder Alternative
 - eine öffentliche HTTPS-Quelle eines der acht angebotenen Händler oder die für genau diesen eigenen Laden lokal hinterlegte Quelle
 
-In Version 2 muss der Grundpreis eine positive Zahl und einen eindeutigen
+Ab Version 2 muss der Grundpreis eine positive Zahl und einen eindeutigen
 Nenner tragen, beispielsweise `0,99 €/l`, `1,49 €/kg` oder
 `0,25 €/Stück`. Bereits gespeicherte Ergebnisse der Version 1 bleiben
 lesbar. Ein alter, nicht eindeutig parsebarer Grundpreistext wird angezeigt,
 aber nie für eine Bestpreis-Markierung verwendet. Erkennbare Null- und
-Negativwerte weist Foxi in beiden Versionen ab.
+Negativwerte weist Foxi in allen Versionen ab.
 
-Freier Grundpreistext in Version 2, fremde Quellen, ungültige Preise und
+Freier Grundpreistext ab Version 2, fremde Quellen, ungültige Preise und
 widersprüchliche Gültigkeitsdaten werden nicht übernommen. Importiertes HTML
 wird nie ausgeführt. Identische Angebote desselben Händlers in mehreren
 Filialen fasst Foxi zusammen; die einzelnen Märkte bleiben aufklappbar.
@@ -98,7 +98,7 @@ verwechselt wird.
 
 Foxi behauptet nicht, den gesamten Markt zu kennen. Sind für denselben
 Foxi-Artikel mindestens zwei vergleichbare Grundpreise vorhanden, markiert es
-den niedrigsten davon als **Niedrigster gefundener Grundpreis**. Angaben pro
+den niedrigsten davon als **Günstigstes gefundenes Angebot (nach Grundpreis)**. Angaben pro
 Gramm oder 100 Gramm werden dafür auf Kilogramm umgerechnet, Angaben pro
 Milliliter oder 100 Milliliter auf Liter. Schreibweisen wie `1 l`, `Liter`
 und `l` sowie `Stück` und `Stk.` gelten als gleich. Kilogramm wird weiterhin
@@ -116,4 +116,4 @@ Nicht:
 
 > Dieser Händler ist garantiert überall am günstigsten.
 
-Die Prüfung bestätigt zulässiges Format, echte Kalenderdaten und erlaubte Quellenhosts. Sie ist keine unabhängige Prüfung des Händlerpreises. Eine optionale Kartenauswahl (etwa Google Maps) bleibt für eine spätere Fassung vorgemerkt.
+Die Prüfung bestätigt zulässiges Format, echte Kalenderdaten und erlaubte Quellenhosts. Sie ist keine unabhängige Prüfung des Händlerpreises. Seit 0.19 öffnen Google-Maps-Suche und offizielle Filialsuchen ausschließlich nach bewusstem Antippen; keine Karte ist eingebettet.

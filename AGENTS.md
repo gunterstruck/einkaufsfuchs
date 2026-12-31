@@ -56,17 +56,18 @@ QR-Code mehr.
 
 ```bash
 npm run dev                 # http://localhost:8080 – ohne npm install
-npm install && npm test     # 239 Unit-Tests
-node tools/durchlauf.mjs    # 105 Prüfungen im echten Browser + Bilder
+npm install && npm test     # 274 Unit-Tests
+node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser + Bilder
 node tools/alltag-lauf.mjs  # 20 Alltagsprüfungen
 node tools/update-lauf.mjs  # 8 Updateprüfungen
+node tools/recherche-lauf.mjs # mobile KI-Brücke, Filialauswahl, Historie und Offline-Neustart
 ```
 
 Für die Prüfstrecke einmalig:
 `npm i --no-save playwright && npx playwright install chromium`
 
 Wo schon ein Chromium liegt, sagt es `FOXI_CHROMIUM=/pfad/zu/chrome` – alle
-vier Läufe verstehen die Variable.
+Browserläufe verstehen die Variable.
 
 **Beides muss grün sein, bevor du pushst.** Die Prüfstrecke hat in diesem
 Projekt drei echte Fehler gefunden, die kein Nachdenken gefunden hätte – sie

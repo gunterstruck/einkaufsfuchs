@@ -349,6 +349,11 @@ ist schlimmer als eine fehlende – nach ihr fährt jemand in den Laden.*
 
 ### 6.7 Der Angebotsradar: aus der losen Brücke wird ein Vertrag
 
+**Aktueller Stand ab 0.18:** Die folgenden Messungen einzelner Händler sind
+historische Orientierung. Jede aktivierte Filiale wird bei jedem Durchlauf erneut
+geprüft, unabhängig vom Assistenten und früheren Sperren. Die Verträge bis 0.20,
+Filialberichte und die bewusste Auswahl stehen in [RECHERCHE.md](RECHERCHE.md).
+
 Die Kapitel 6.2 bis 6.5 beschreiben die Brücke in ihrer ersten Form: Text
 hinaus, Antwort im Gespräch. Inzwischen gibt es daneben eine zweite,
 **festgezurrte** Form – `src/angebotsradar.js` und `src/ui/angebote.js`.
@@ -968,9 +973,9 @@ Leiste am unteren Rand bleibt, wenn sich die Fensterhöhe ändert.
 ## 11. Prüfen
 
 ```bash
-npm test                    # 237 Unit-Tests: Sortierung, Suche, Gruppierung,
+npm test                    # 274 Unit-Tests: Sortierung, Suche, Gruppierung,
                             # Exporte, Import, Datenintegrität
-node tools/durchlauf.mjs    # 105 Prüfungen im echten Browser (Chromium,
+node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser (Chromium,
                             # iPhone-13-Profil) + die Bilder in docs/bilder/
 ```
 

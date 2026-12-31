@@ -27,7 +27,7 @@ import {
 } from './teilen.js';
 import {
     aktuelleAngebote, rechercheAuftragKopieren, rechercheAuftragSenden, kannAnAppSenden, ergebnisEinfuegen,
-    ergebnisdateiEinlesen, zeigeAngebotsEinfuehrung, marktStatusElement
+    ergebnisdateiEinlesen, zeigeAngebotsEinfuehrung, marktStatusElement, rechercheDatenElement, rechercheAuftragVeraltet
 } from './angebote.js';
 
 let behaelter = null;
@@ -421,6 +421,8 @@ function angebotsradarKarte() {
     abschnitt.classList.add('angebote-karte');
     abschnitt.append(absatz(t('angebote.erklaerung'), 'muted small'));
     abschnitt.append(maerkteBereich());
+    abschnitt.append(rechercheDatenElement());
+    if (rechercheAuftragVeraltet()) abschnitt.append(absatz(t('recherche.auftragVeraltet'), 'recherche-warnung'));
 
     if (!angebotseinfuehrungErledigt()) {
         abschnitt.append(absatz(t('angebote.einfuehrung'), 'angebote-einfuehrung'));
@@ -515,16 +517,18 @@ function maerkteBereich() {
             const zeile = document.createElement('li');
             const haken = document.createElement('input');
             haken.type = 'checkbox'; haken.checked = markt.aktiv !== false;
-            haken.setAttribute('aria-label', `${markt.haendler} ${markt.markt} verwenden`);
+            haken.setAttribute('aria-label', t('filialen.verwenden', markt.haendler, markt.markt));
             haken.addEventListener('change', () => marktAktivSetzen(markt.id, haken.checked));
-            const text = document.createElement('span');
+            const text = document.createElement('div');
             text.textContent = `${markt.haendler} · ${markt.markt}`;
             text.append(marktStatusElement(markt));
             const bearbeiten = knopf(t('filialen.bearbeiten'), () => marktDialog(markt));
             bearbeiten.className = 'link-knopf';
             const entfernen = knopf(t('filialen.entfernen'), () => marktLoeschen(markt.id));
             entfernen.className = 'link-knopf';
-            zeile.append(haken, text, bearbeiten, entfernen);
+            const aktionen = document.createElement('div'); aktionen.className = 'filialen-aktionen'; aktionen.append(bearbeiten, entfernen);
+            const aktivLabel = document.createElement('label'); aktivLabel.className = 'markt-aktiv'; aktivLabel.append(haken);
+            zeile.append(aktivLabel, text, aktionen);
             liste.append(zeile);
         }
         details.append(liste);

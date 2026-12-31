@@ -307,6 +307,7 @@ export function alsAngebotsauftrag(profil = demoAngebotsprofil()) {
         demo: Boolean(profil.demo),
         erzeugt: 'ISO-8601-Zeitpunkt',
         assistent: 'Name des verwendeten KI-Assistenten, sofern bekannt',
+        ...(profil.profilStand ? { profilStand: profil.profilStand } : {}),
         marktPruefungen: profilMaerkte.map(m => ({ marktId: m.id, haendler: m.haendler,
             status: 'vollstaendig', geprueftAm: 'JJJJ-MM-TT', grund: '',
             quelle: sichereAngebotsseite(m.angebotsseite) || HAENDLER.find(h => h.name === m.haendler)?.url || '' })),
@@ -370,6 +371,7 @@ export function alsAngebotsauftrag(profil = demoAngebotsprofil()) {
         'Bevorzuge offizielle filialbezogene Angebotsseiten. Prüfe bei Bedarf alternative öffentliche Händlerseiten und Prospekte desselben Händlers; bildbasierte Prospekte auswerten, sofern technisch möglich. Keine technischen Zugriffsbeschränkungen umgehen.',
         'Unterscheide fehlende passende Angebote von fehlendem Zugriff. Keine Preise oder Verfügbarkeiten erfinden.',
         'Für jede Filiale einen Prüfbericht in marktPruefungen zurückgeben: marktId und haendler aus dem Profil, status vollstaendig, teilweise oder nicht_lesbar; geprueftAm als JJJJ-MM-TT, grund (bei Einschränkung verpflichtend) und die tatsächlich verwendete offizielle quelle. Falls keine Seite erreichbar ist, quelle leer lassen. Vollständig bedeutet alle zugänglichen Angebotsbereiche der Filiale geprüft, auch bei null Treffern. Nenne deinen Assistentennamen, sofern bekannt.',
+        'Übernimm profilStand aus dem Eingabeprofil unverändert ins Ergebnis, sofern vorhanden. Er bezeichnet die Recherchekonfiguration; passe ihn nicht eigenmächtig an.',
         'Suche ausschließlich nach Angeboten, die zu den Artikeln im Profil passen. Andere Angebote verwerfen.',
         '',
         ...preiswege,
@@ -413,6 +415,7 @@ function lokalerTag(datum) {
 
 export function istOffizielleQuelle(wert, angebot, maerkte = []) {
     try {
+        if (typeof wert !== 'string' || wert.length > 500) return false;
         const adresse = new URL(wert);
         if (!sichereAngebotsseite(wert)) return false;
         const eigeneQuelle = maerkte.some(m => m.haendler === angebot.haendler && m.markt === angebot.markt && sichereAngebotsseite(m.angebotsseite) && new URL(m.angebotsseite).hostname === adresse.hostname);
@@ -489,12 +492,14 @@ export function pruefeAngebotsergebnis(daten, maerkte = []) {
 export function pruefberichteGueltig(daten, maerkte = []) {
     if (daten.assistent !== undefined && (typeof daten.assistent !== 'string' || daten.assistent.length > 80)) return false;
     if (daten.profilStand !== undefined && !istText(daten.profilStand, 100000)) return false;
+    if (daten.profilVeraltet !== undefined && typeof daten.profilVeraltet !== 'boolean') return false;
     if (daten.marktPruefungen === undefined) return true;
     if (!Array.isArray(daten.marktPruefungen) || daten.marktPruefungen.length > 200) return false;
     const ids = new Set();
     const profil = daten.demo === true ? DEMO_MAERKTE : maerkte;
     return daten.marktPruefungen.every(p => {
         if (!p || !istText(p.marktId, 100) || ids.has(p.marktId)) return false;
+        if (p.markt !== undefined && (typeof p.markt !== 'string' || p.markt.length > 200)) return false;
         ids.add(p.marktId);
         const markt = profil.find(m => m.id === p.marktId && m.haendler === p.haendler) || { haendler: p.haendler, markt: '' };
         if (!istText(p.haendler, 80) || !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(p.status) || !istDatum(p.geprueftAm)) return false;
@@ -513,15 +518,18 @@ export function leseRechercheJson(text) {
     return JSON.parse(bloecke[0][1]);
 }
 
-export function marktRechercheStatus(markt, daten, heute = new Date(), maerkte = []) {
+export function marktRechercheStatus(markt, daten, heute = new Date(), maerkte = [], historie = []) {
     const gueltig = pruefeAngebotsergebnis(daten, maerkte).gueltig && !daten.demo;
-    const bericht = gueltig ? daten.marktPruefungen?.find(p => p.marktId === markt.id && p.haendler === markt.haendler) : null;
+    const aktuell = gueltig && !daten.profilVeraltet ? daten.marktPruefungen?.find(p => p.marktId === markt.id && p.haendler === markt.haendler && (!p.markt || p.markt === markt.markt)) : null;
+    const bericht = [...(aktuell ? [{ ...aktuell, assistent: daten.assistent || '', erzeugt: daten.erzeugt }] : []),
+        ...historie.filter(p => p.marktId === markt.id && p.haendler === markt.haendler && p.markt === markt.markt)]
+        .sort((a, b) => b.geprueftAm.localeCompare(a.geprueftAm) || String(b.erzeugt || '').localeCompare(a.erzeugt || ''))[0];
     const alt = gueltig ? daten.nichtGelesen?.find(p => p.haendler === markt.haendler && p.markt === markt.markt) : null;
     const status = bericht?.status || (alt ? 'nicht_lesbar' : 'ungeprueft');
     const datum = bericht?.geprueftAm || (alt ? daten.erzeugt.slice(0, 10) : '');
     const alter = datum ? (Date.parse(`${lokalerTag(heute)}T00:00:00Z`) - Date.parse(`${datum}T00:00:00Z`)) / 86400000 : 0;
     return { status: alter > 7 ? 'veraltet' : status, letzterStatus: status, geprueftAm: datum,
-        grund: bericht?.grund || alt?.grund || '', quelle: bericht?.quelle || '', assistent: gueltig ? daten.assistent || '' : '',
+        grund: bericht?.grund || alt?.grund || '', quelle: bericht?.quelle || '', assistent: bericht?.assistent || (alt && gueltig ? daten.assistent || '' : ''),
         angebote: gueltig ? gruppiereAngebote(aktiveAngebote(daten, heute, maerkte).filter(a => a.haendler === markt.haendler && a.markt === markt.markt)).length : 0 };
 }
 

@@ -306,7 +306,12 @@ const DE = {
     },
 
     filialen: {
+        auftragOrt: ort => `Ort oder PLZ: ${ort}`,
+        auftragSuche: 'Recherchiere jetzt im Internet bis zu drei passende Filialen pro ausgewähltem Händler. Vollständige Straßenadresse mit Hausnummer, PLZ und Ort, offizielle Marktseite und möglichst direkte Angebotsseite ermitteln. Aktuelle Lesbarkeit prüfen, technische Zugriffsbeschränkungen nicht umgehen. Keine Angaben erfinden.',
+        auftragAuswahl: 'Bei Mehrdeutigkeit Auswahlmöglichkeiten zurückgeben. Keine Filiale eigenmächtig festlegen: Der Mensch wählt erst in Foxi. Nur offizielle HTTPS-Seiten des jeweiligen Händlers verwenden; keine fremden Quellen freischalten.',
+        auftragFormat: 'Erzeuge foxi-maerkte.json und zusätzlich vollständig kopierbares JSON in diesem Format. status ist vollstaendig, teilweise oder nicht_lesbar; Einschränkungen begründen. Unbekannte Angebotsseite leer lassen. Ohne verifizierbare Marktseite keinen Vorschlag erzeugen.',
         bearbeiten: 'Markt bearbeiten', entfernen: 'Entfernen',
+        verwenden: (h, m) => `${h} ${m} verwenden`,
         adresse: 'Straße und Hausnummer (optional)', plz: 'PLZ (optional)', ort: 'Ort',
         marktseite: 'Offizielle Marktseite', angebotsseite: 'Direkte Angebotsseite', aktiv: 'Für Angebotscheck verwenden',
         maps: '📍 Auf Google Maps suchen', offizielleSuche: 'Offizielle Filialsuche öffnen',
@@ -326,6 +331,16 @@ const DE = {
     },
 
     recherche: {
+        daten: (m, liste, oft, ort) => `Dieser Auftrag enthält: ${m} ausgewählte Märkte · ${liste} Artikel der aktuellen Einkaufsliste · ${oft} häufig gekaufte Artikel · Ort: ${ort}`,
+        keinOrt: 'nicht eingetragen', auchHaeufig: 'Auch häufig gekaufte Artikel berücksichtigen', nurListe: 'Nur aktuelle Einkaufsliste prüfen',
+        datenHinweis: 'Artikel enthalten Produktwünsche und eine Gewichtung der Häufigkeit; einzelne Kaufzeitpunkte und Fotos bleiben auf dem Gerät. Marktadressen sind enthalten. EinkaufsFuchs überträgt nichts automatisch. Höchstens 40 aktuelle Artikel; häufig gekaufte ergänzen den Auftrag bis insgesamt 30 Artikel.',
+        auftragVeraltet: 'Deine Märkte oder Produktwünsche haben sich geändert. Aktualisiere bitte auch deinen gespeicherten KI-Auftrag.',
+        altesErgebnis: 'Ergebnis aus einem älteren Recherchestand',
+        altesErgebnisText: 'Dieses Ergebnis gehört zu einer anderen Recherchekonfiguration oder ist älter als dein zuletzt übernommenes Ergebnis. Märkte oder Produktwünsche können inzwischen geändert sein. Aktualisiere deinen gespeicherten KI-Auftrag. Bei anderer Konfiguration werden Prüfberichte nicht als aktueller Erfolg oder neue Erfahrung gezählt.',
+        trotzdem: 'Älteres Ergebnis trotzdem übernehmen',
+        profilUnbekannt: 'Dieses Ergebnis enthält keinen Profilstand. Ob es zu deinen aktuellen Märkten und Produktwünschen gehört, lässt sich nicht prüfen.',
+        bilanz: (n, alle, teilweise) => `${n === alle ? '🟢' : n > 0 ? '🟡' : '🟠'} ${n} von ${alle} vollständig geprüft · ${teilweise} teilweise`,
+        wiederLesbar: (h, m) => `🦊 Gute Nachrichten! Deine KI konnte diesmal auch die Angebote deines ${h}-Marktes lesen: ${m}.`,
         vollstaendig: '🟢 Vollständig geprüft',
         teilweise: '🟡 Teilweise geprüft',
         nicht_lesbar: '🔴 Nicht lesbar',
@@ -394,7 +409,7 @@ const DE = {
         angeboteAnzeigen: (n) => n === 1 ? '1 Angebot anzeigen' : `${n} Angebote anzeigen`,
         filialenAnzeigen: 'Filialen mit Adresse anzeigen',
         trefferAlternative: 'Alternative',
-        niedrigsterGrundpreis: 'Niedrigster gefundener Grundpreis',
+        niedrigsterGrundpreis: 'Günstigstes gefundenes Angebot (nach Grundpreis)',
         gueltigBis: (datum) => `bis ${datum}`,
         quelle: 'Quelle',
         listenTreffer: (preis, filiale, bis) => `Angebot · ${preis} · ${filiale} · bis ${bis}`,

@@ -1,4 +1,5 @@
 import { HAENDLER, sichereAngebotsseite, istOffizielleQuelle } from './angebotsradar.js';
+import { t } from './texte.js';
 
 /** Auf offiziellen Seiten geprüft; Links werden erst durch Antippen geöffnet. */
 export const FILIALSUCHE = Object.freeze({
@@ -26,11 +27,11 @@ export function alsFilialauftrag(ort, haendler) {
     const auswahl = HAENDLER.filter(h => haendler.includes(h.name));
     return [
         'FOXI-FILIALASSISTENT',
-        `Ort oder PLZ: ${String(ort).trim()}`,
-        'Recherchiere jetzt im Internet bis zu drei passende Filialen pro ausgewähltem Händler. Vollständige Straßenadresse mit Hausnummer, PLZ und Ort, offizielle Marktseite und möglichst direkte Angebotsseite ermitteln. Aktuelle Lesbarkeit prüfen, technische Zugriffsbeschränkungen nicht umgehen. Keine Angaben erfinden.',
-        'Bei Mehrdeutigkeit Auswahlmöglichkeiten zurückgeben. Keine Filiale eigenmächtig festlegen: Der Mensch wählt erst in Foxi. Nur offizielle HTTPS-Seiten des jeweiligen Händlers verwenden; keine fremden Quellen freischalten.',
+        t('filialen.auftragOrt', String(ort).trim()),
+        t('filialen.auftragSuche'),
+        t('filialen.auftragAuswahl'),
         ...auswahl.map(h => `${h.name}: ${FILIALSUCHE[h.name]}`),
-        'Erzeuge foxi-maerkte.json und zusätzlich vollständig kopierbares JSON in diesem Format. status ist vollstaendig, teilweise oder nicht_lesbar; Einschränkungen begründen. Unbekannte Angebotsseite leer lassen. Ohne verifizierbare Marktseite keinen Vorschlag erzeugen.',
+        t('filialen.auftragFormat'),
         JSON.stringify({ typ: 'foxi-maerkte', version: 1, erzeugt: 'ISO-8601-Zeitpunkt', assistent: 'KI-Assistent',
             maerkte: [{ haendler: auswahl[0]?.name || 'REWE', adresse: 'Straße und Hausnummer', plz: '45136', ort: 'Essen',
                 marktseite: 'Offizielle HTTPS-Marktseite', angebotsseite: '', status: 'teilweise', grund: 'Einschränkung der Angebotsprüfung', geprueftAm: 'JJJJ-MM-TT' }] }, null, 2)

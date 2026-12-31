@@ -11,6 +11,7 @@
 import * as db from './db.js';
 import { marktSchluessel } from './maerkte.js';
 import { sichereAngebotsseite } from './angebotsradar.js';
+import { rechercheHistorieFortschreiben } from './recherche.js';
 
 const zuhoerer = new Set();
 
@@ -597,13 +598,17 @@ export function angebotsergebnis() {
     return zustand.einstellungen.angebotsergebnis || null;
 }
 
-export async function angebotsergebnisSetzen(daten) {
+export async function angebotsergebnisSetzen(daten, historieMerken = true) {
+    const { historie, wiederLesbar } = historieMerken
+        ? rechercheHistorieFortschreiben(zustand.einstellungen.rechercheHistorie || [], daten, maerkte())
+        : { historie: zustand.einstellungen.rechercheHistorie || [], wiederLesbar: [] };
+    await db.atomar({ [db.SPEICHER.EINSTELLUNGEN]: [
+        { schluessel: 'angebotsergebnis', wert: daten }, { schluessel: 'rechercheHistorie', wert: historie }
+    ] });
     zustand.einstellungen.angebotsergebnis = daten;
-    await db.lege(db.SPEICHER.EINSTELLUNGEN, {
-        schluessel: 'angebotsergebnis',
-        wert: daten
-    });
+    zustand.einstellungen.rechercheHistorie = historie;
     melde('angebote');
+    return wiederLesbar;
 }
 
 /** Die große Einführung ist nur bis zum ersten verstandenen Durchlauf nötig.

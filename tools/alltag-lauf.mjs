@@ -29,7 +29,7 @@ try {
         await warteBis(page, async()=> (await import('./src/zustand.js')).zustand.bereit, 'Foxi ist geladen');
     }
     await p.locator('#tab-mehr').click();
-    await p.locator('.meine-maerkte summary').click();
+    await p.locator('.meine-maerkte > summary').click();
     await p.getByRole('button',{name:'Markt hinzufügen',exact:true}).click();
     ok(await p.locator('.dialog select option').count()===9,'Acht Händler und Sonstiger Laden auswählbar');
     await p.locator('.dialog select').selectOption('Sonstiger Laden');
