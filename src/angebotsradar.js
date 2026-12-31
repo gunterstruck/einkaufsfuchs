@@ -125,6 +125,21 @@ function filialSchluessel(text) {
         .replace(/[^a-z0-9]/g, '');
 }
 
+/** Bezeichnen zwei Angaben sicher dieselbe Filiale? Strenger als die Suche
+ *  über die Straße allein: Straße **und** Ort müssen passen; nur die
+ *  Postleitzahl darf auf einer Seite fehlen. So überlebt ein gespeichertes
+ *  Angebot, wenn jemand die PLZ nachträgt – aber „Hauptstraße 1, Essen" wird
+ *  nie zu „Hauptstraße 1, Bochum". */
+function filialKennung(text) {
+    const roh = String(text || '');
+    const plz = [...new Set(roh.match(/\b\d{5}\b/g) || [])].sort().join();
+    return { plz, rumpf: filialSchluessel(roh.replace(/\b\d{5}\b/g, ' ')) };
+}
+const gleicheKennung = (a, b) => a.rumpf === b.rumpf && (!a.plz || !b.plz || a.plz === b.plz);
+export function gleicheFiliale(a, b) {
+    return a === b || gleicheKennung(filialKennung(a), filialKennung(b));
+}
+
 function findeFiliale(angebot, maerkte) {
     const haendler = filialSchluessel(angebot.haendler);
     const kandidaten = maerkte.filter((markt) => filialSchluessel(markt.haendler) === haendler);
@@ -429,25 +444,28 @@ export function istOffizielleQuelle(wert, angebot, maerkte = []) {
     }
 }
 
-function istAngebotGueltig(angebot, version, maerkte) {
-    if (!angebot || typeof angebot !== 'object') return false;
-    if (!istText(angebot.artikelId, 100) || !istText(angebot.artikelName, 120)) return false;
-    if (!istText(angebot.haendler, 80) || !istText(angebot.markt, 200)) return false;
-    if (!istText(angebot.produkt, 240)) return false;
-    if (!Number.isFinite(angebot.preis) || angebot.preis <= 0 || angebot.preis > 100000) return false;
-    if (angebot.waehrung !== 'EUR') return false;
-    if (!istText(angebot.menge, 80) || !istText(angebot.grundpreis, 100)) return false;
+/** Warum ein Angebot nicht angenommen wird – oder `null`, wenn alles trägt.
+ *  Der Grund ist ein Schlüssel für `texte.js` (`recherche.fehler_…`). */
+function angebotFehler(angebot, version, maerkte) {
+    if (!angebot || typeof angebot !== 'object') return 'angaben';
+    if (!istText(angebot.artikelId, 100) || !istText(angebot.artikelName, 120)) return 'angaben';
+    if (!istText(angebot.haendler, 80) || !istText(angebot.markt, 200)) return 'angaben';
+    if (!istText(angebot.produkt, 240)) return 'angaben';
+    if (!Number.isFinite(angebot.preis) || angebot.preis <= 0 || angebot.preis > 100000) return 'preis';
+    if (angebot.waehrung !== 'EUR') return 'preis';
+    if (!istText(angebot.menge, 80)) return 'angaben';
+    if (!istText(angebot.grundpreis, 100)) return 'grundpreis';
     const grundpreis = analysiereGrundpreis(angebot.grundpreis);
     /* Version 1 erlaubte beliebigen Grundpreistext. Solche gespeicherten
        Ergebnisse bleiben sichtbar, nehmen aber nicht am Preisvergleich teil.
        Eindeutig erkennbare Null-/Negativwerte waren nie sinnvolle Daten. */
-    if (grundpreis.art === 'ungueltig') return false;
-    if (version >= 2 && grundpreis.art !== 'gueltig') return false;
-    if (!istDatum(angebot.gueltigVon) || !istDatum(angebot.gueltigBis)) return false;
-    if (angebot.gueltigVon > angebot.gueltigBis) return false;
-    if (!TREFFERARTEN.has(angebot.treffer)) return false;
-    if (typeof angebot.hinweis !== 'string' || angebot.hinweis.length > 300) return false;
-    return istOffizielleQuelle(angebot.quelle, angebot, maerkte);
+    if (grundpreis.art === 'ungueltig') return 'grundpreis';
+    if (version >= 2 && grundpreis.art !== 'gueltig') return 'grundpreis';
+    if (!istDatum(angebot.gueltigVon) || !istDatum(angebot.gueltigBis)) return 'zeitraum';
+    if (angebot.gueltigVon > angebot.gueltigBis) return 'zeitraum';
+    if (!TREFFERARTEN.has(angebot.treffer)) return 'angaben';
+    if (typeof angebot.hinweis !== 'string' || angebot.hinweis.length > 300) return 'angaben';
+    return istOffizielleQuelle(angebot.quelle, angebot, maerkte) ? null : 'quelle';
 }
 
 /** `nichtGelesen` ist freiwillig: Ältere Assistenten-Läufe und ältere
@@ -457,15 +475,18 @@ function istAngebotGueltig(angebot, version, maerkte) {
 function istNichtGelesenGueltig(liste) {
     if (liste === undefined) return true;
     if (!Array.isArray(liste) || liste.length > 20) return false;
-    return liste.every((eintrag) =>
-        eintrag && typeof eintrag === 'object' &&
-        istText(eintrag.haendler, 80) &&
-        (eintrag.markt === undefined || eintrag.markt === '' || istText(eintrag.markt, 200)) &&
-        istText(eintrag.grund, 200)
-    );
+    return liste.every(istNichtGelesenEintrag);
 }
 
-export function pruefeAngebotsergebnis(daten, maerkte = []) {
+function istNichtGelesenEintrag(eintrag) {
+    return Boolean(eintrag) && typeof eintrag === 'object' &&
+        istText(eintrag.haendler, 80) &&
+        (eintrag.markt === undefined || eintrag.markt === '' || istText(eintrag.markt, 200)) &&
+        istText(eintrag.grund, 200);
+}
+
+/** Der Rahmen eines Ergebnisses: Ohne ihn ist die ganze Datei unbrauchbar. */
+function pruefeKopf(daten) {
     if (!daten || typeof daten !== 'object') return { gueltig: false, grund: 'kaputt' };
     if (daten.typ !== ANGEBOTSERGEBNIS_TYP) return { gueltig: false, grund: 'fremd' };
     const version = Number(daten.version);
@@ -480,12 +501,69 @@ export function pruefeAngebotsergebnis(daten, maerkte = []) {
     if (!Array.isArray(daten.angebote) || daten.angebote.length > 200) {
         return { gueltig: false, grund: 'kaputt' };
     }
-    if (!daten.angebote.every((angebot) => istAngebotGueltig(angebot, version, maerkte))) {
+    return { gueltig: true, grund: null };
+}
+
+/** Die strenge Prüfung: Rahmen und jeder einzelne Eintrag müssen tragen. */
+export function pruefeAngebotsergebnis(daten, maerkte = []) {
+    const kopf = pruefeKopf(daten);
+    if (!kopf.gueltig) return kopf;
+    if (!daten.angebote.every((angebot) => !angebotFehler(angebot, Number(daten.version), maerkte))) {
         return { gueltig: false, grund: 'kaputt' };
     }
     if (!istNichtGelesenGueltig(daten.nichtGelesen)) return { gueltig: false, grund: 'kaputt' };
     if (!pruefberichteGueltig(daten, maerkte)) return { gueltig: false, grund: 'kaputt' };
     return { gueltig: true, grund: null };
+}
+
+/**
+ * Das Brauchbare behalten, den Rest **mit Grund** aussortieren.
+ *
+ * Ein Assistent, der bei einem von 200 Angeboten den Grundpreis vergisst, hat
+ * 199 brauchbare geliefert. Die Regeln je Eintrag sind dieselben wie in
+ * `pruefeAngebotsergebnis()` – hier wird nichts gelockert: Was dort
+ * durchfällt, kommt auch hier nicht in die App. Nur reißt es die anderen
+ * nicht mehr mit. Was übrig bleibt, besteht die strenge Prüfung.
+ *
+ * Ist schon der Rahmen unbrauchbar, ist `daten` `null` und `grund` sagt warum.
+ */
+export function bereinigeAngebotsergebnis(roh, maerkte = []) {
+    const kopf = pruefeKopf(roh);
+    if (!kopf.gueltig) return { daten: null, grund: kopf.grund, fehler: [] };
+    const version = Number(roh.version);
+    const fehler = [];
+    const angebote = [];
+    for (const eintrag of roh.angebote) {
+        /* Ein fehlender Hinweis heißt „kein Hinweis", nicht „kaputt". */
+        const angebot = eintrag && typeof eintrag === 'object' && (eintrag.hinweis ?? null) === null
+            ? { ...eintrag, hinweis: '' } : eintrag;
+        const grund = angebotFehler(angebot, version, maerkte);
+        if (!grund) { angebote.push(angebot); continue; }
+        const teil = (wert) => typeof wert === 'string' ? wert.trim() : '';
+        fehler.push({ name: gekuerzt([teil(angebot?.artikelName), teil(angebot?.haendler)].filter(Boolean).join(' · '), 100), grund });
+    }
+
+    const daten = { ...roh, angebote };
+    if (typeof daten.assistent !== 'string' || daten.assistent.length > 80) delete daten.assistent;
+    if (!istText(daten.profilStand, 100000)) delete daten.profilStand;
+    if (typeof daten.profilVeraltet !== 'boolean') delete daten.profilVeraltet;
+    if (Array.isArray(daten.nichtGelesen)) {
+        daten.nichtGelesen = daten.nichtGelesen.filter(istNichtGelesenEintrag).slice(0, 20);
+    } else delete daten.nichtGelesen;
+    if (Array.isArray(daten.marktPruefungen)) {
+        const ids = new Set();
+        const profil = daten.demo === true ? DEMO_MAERKTE : maerkte;
+        daten.marktPruefungen = daten.marktPruefungen.filter((bericht) => {
+            if (istPruefberichtGueltig(bericht, daten, profil) && !ids.has(bericht.marktId)) {
+                ids.add(bericht.marktId);
+                return true;
+            }
+            const haendler = typeof bericht?.haendler === 'string' ? bericht.haendler.trim() : '';
+            fehler.push({ name: gekuerzt(haendler, 100), grund: 'bericht' });
+            return false;
+        }).slice(0, 200);
+    } else delete daten.marktPruefungen;
+    return { daten, grund: null, fehler };
 }
 
 /** Berichte sind Aussagen der KI, keine unabhängige Bestätigung des Händlers. */
@@ -498,15 +576,20 @@ export function pruefberichteGueltig(daten, maerkte = []) {
     const ids = new Set();
     const profil = daten.demo === true ? DEMO_MAERKTE : maerkte;
     return daten.marktPruefungen.every(p => {
-        if (!p || !istText(p.marktId, 100) || ids.has(p.marktId)) return false;
-        if (p.markt !== undefined && (typeof p.markt !== 'string' || p.markt.length > 200)) return false;
+        if (!istPruefberichtGueltig(p, daten, profil) || ids.has(p.marktId)) return false;
         ids.add(p.marktId);
-        const markt = profil.find(m => m.id === p.marktId && m.haendler === p.haendler) || { haendler: p.haendler, markt: '' };
-        if (!istText(p.haendler, 80) || !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(p.status) || !istDatum(p.geprueftAm)) return false;
-        if (p.geprueftAm > lokalerTag(new Date()) || p.geprueftAm > lokalerTag(new Date(daten.erzeugt))) return false;
-        if (typeof p.grund !== 'string' || p.grund.length > 300 || (p.status !== 'vollstaendig' && !p.grund.trim())) return false;
-        return (p.quelle === '' && p.status === 'nicht_lesbar') || istOffizielleQuelle(p.quelle, markt, profil);
+        return true;
     });
+}
+
+function istPruefberichtGueltig(p, daten, profil) {
+    if (!p || !istText(p.marktId, 100)) return false;
+    if (p.markt !== undefined && (typeof p.markt !== 'string' || p.markt.length > 200)) return false;
+    const markt = profil.find(m => m.id === p.marktId && m.haendler === p.haendler) || { haendler: p.haendler, markt: '' };
+    if (!istText(p.haendler, 80) || !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(p.status) || !istDatum(p.geprueftAm)) return false;
+    if (p.geprueftAm > lokalerTag(new Date()) || p.geprueftAm > lokalerTag(new Date(daten.erzeugt))) return false;
+    if (typeof p.grund !== 'string' || p.grund.length > 300 || (p.status !== 'vollstaendig' && !p.grund.trim())) return false;
+    return (p.quelle === '' && p.status === 'nicht_lesbar') || istOffizielleQuelle(p.quelle, markt, profil);
 }
 
 export function leseRechercheJson(text) {
@@ -518,13 +601,14 @@ export function leseRechercheJson(text) {
     return JSON.parse(bloecke[0][1]);
 }
 
-export function marktRechercheStatus(markt, daten, heute = new Date(), maerkte = [], historie = []) {
-    const gueltig = pruefeAngebotsergebnis(daten, maerkte).gueltig && !daten.demo;
-    const aktuell = gueltig && !daten.profilVeraltet ? daten.marktPruefungen?.find(p => p.marktId === markt.id && p.haendler === markt.haendler && (!p.markt || p.markt === markt.markt)) : null;
+export function marktRechercheStatus(markt, gespeichert, heute = new Date(), maerkte = [], historie = []) {
+    const daten = bereinigeAngebotsergebnis(gespeichert, maerkte).daten;
+    const gueltig = Boolean(daten) && !daten.demo;
+    const aktuell = gueltig && !daten.profilVeraltet ? daten.marktPruefungen?.find(p => p.marktId === markt.id && p.haendler === markt.haendler && (!p.markt || gleicheFiliale(p.markt, markt.markt))) : null;
     const bericht = [...(aktuell ? [{ ...aktuell, assistent: daten.assistent || '', erzeugt: daten.erzeugt }] : []),
-        ...historie.filter(p => p.marktId === markt.id && p.haendler === markt.haendler && p.markt === markt.markt)]
+        ...historie.filter(p => p.marktId === markt.id && p.haendler === markt.haendler && gleicheFiliale(p.markt, markt.markt))]
         .sort((a, b) => b.geprueftAm.localeCompare(a.geprueftAm) || String(b.erzeugt || '').localeCompare(a.erzeugt || ''))[0];
-    const alt = gueltig ? daten.nichtGelesen?.find(p => p.haendler === markt.haendler && p.markt === markt.markt) : null;
+    const alt = gueltig ? daten.nichtGelesen?.find(p => p.haendler === markt.haendler && p.markt && gleicheFiliale(p.markt, markt.markt)) : null;
     const status = bericht?.status || (alt ? 'nicht_lesbar' : 'ungeprueft');
     const datum = bericht?.geprueftAm || (alt ? daten.erzeugt.slice(0, 10) : '');
     const alter = datum ? (Date.parse(`${lokalerTag(heute)}T00:00:00Z`) - Date.parse(`${datum}T00:00:00Z`)) / 86400000 : 0;
@@ -540,12 +624,44 @@ export function rechercheUebersicht(daten, maerkte, heute = new Date()) {
             .filter(a => filialen.some(m => m.haendler === a.haendler && m.markt === a.markt))).length };
 }
 
-export function aktiveAngebote(daten, heute = new Date(), maerkte = []) {
-    if (!pruefeAngebotsergebnis(daten, maerkte).gueltig) return [];
+/**
+ * Was heute gilt – und zu einer Filiale gehört, die noch verwendet wird.
+ *
+ * Das gespeicherte Ergebnis ist eine Woche alt, die Märkte sind von heute:
+ * Ein inzwischen gelöschter oder abgewählter Markt schickt niemanden mehr
+ * los. Geprüft wird jedes Angebot für sich; die hinterlegte Seite eines
+ * gelöschten Ladens nahm sonst die Angebote aller anderen mit.
+ *
+ * Ohne `maerkte` (Tests, reine Rechnung) entfällt der Abgleich.
+ */
+export function aktiveAngebote(daten, heute = new Date(), maerkte = null) {
+    if (!pruefeKopf(daten).gueltig) return [];
     const tag = lokalerTag(heute);
+    const profil = daten.demo === true ? DEMO_MAERKTE : maerkte;
+    const abgleichen = Array.isArray(maerkte) ? filialAbgleich(profil) : (angebot) => angebot;
     return daten.angebote
+        .map((angebot) => angebot && typeof angebot === 'object' ? abgleichen(angebot) : null)
+        .filter((angebot) => angebot && !angebotFehler(angebot, Number(daten.version), profil || []))
         .filter((angebot) => angebot.gueltigVon <= tag && angebot.gueltigBis >= tag)
         .sort((a, b) => a.artikelName.localeCompare(b.artikelName, 'de') || a.preis - b.preis);
+}
+
+/** Zu jedem Angebot die gespeicherte Filiale, in deren heutiger Schreibweise.
+ *  Die Kennungen werden einmal gerechnet, nicht je Angebot und Markt. */
+function filialAbgleich(maerkte) {
+    const bekannt = maerkte.map((markt) => ({ markt, kennung: filialKennung(markt.markt) }));
+    const gemerkt = new Map();
+    return (angebot) => {
+        const schluessel = `${angebot.haendler}\u001f${angebot.markt}`;
+        if (!gemerkt.has(schluessel)) {
+            const kennung = filialKennung(angebot.markt);
+            const treffer = bekannt.filter((b) => b.markt.haendler === angebot.haendler);
+            gemerkt.set(schluessel, (treffer.find((b) => b.markt.markt === angebot.markt) ||
+                treffer.find((b) => gleicheKennung(b.kennung, kennung)))?.markt || null);
+        }
+        const markt = gemerkt.get(schluessel);
+        return markt && markt.aktiv !== false ? { ...angebot, markt: markt.markt } : null;
+    };
 }
 
 /** Identische Händlerangebote aus mehreren Filialen nicht als Wiederholung
@@ -716,14 +832,14 @@ function markiereNiedrigsteGrundpreise(gruppen) {
     }
 }
 
-export function angeboteFuerArtikel(daten, artikelId, heute = new Date(), maerkte = []) {
+export function angeboteFuerArtikel(daten, artikelId, heute = new Date(), maerkte = null) {
     return gruppiereAngebote(
         aktiveAngebote(daten, heute, maerkte).filter((angebot) => angebot.artikelId === artikelId)
     );
 }
 
-export function angebotStatus(daten, heute = new Date(), maerkte = []) {
-    if (!pruefeAngebotsergebnis(daten, maerkte).gueltig) {
+export function angebotStatus(daten, heute = new Date(), maerkte = null) {
+    if (!pruefeKopf(daten).gueltig) {
         return { vorhanden: false, erzeugt: null, angebote: 0, artikel: 0, gueltigBis: null, nichtGelesen: [] };
     }
     const gruppen = gruppiereAngebote(aktiveAngebote(daten, heute, maerkte));
@@ -735,7 +851,7 @@ export function angebotStatus(daten, heute = new Date(), maerkte = []) {
         gueltigBis: gruppen.length
             ? new Date(`${gruppen.map((angebot) => angebot.gueltigBis).sort()[0]}T12:00:00`)
             : null,
-        nichtGelesen: Array.isArray(daten.nichtGelesen) ? daten.nichtGelesen : []
+        nichtGelesen: Array.isArray(daten.nichtGelesen) ? daten.nichtGelesen.filter(istNichtGelesenEintrag) : []
     };
 }
 

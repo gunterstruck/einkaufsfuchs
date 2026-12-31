@@ -1,4 +1,4 @@
-import { pruefeAngebotsergebnis, sichereAngebotsseite } from './angebotsradar.js';
+import { bereinigeAngebotsergebnis, pruefeAngebotsergebnis, sichereAngebotsseite } from './angebotsradar.js';
 import { gueltigeTeilmarke, pruefeAustauschdatei } from './logik.js';
 
 const objekt = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -9,6 +9,26 @@ const menge = (v, max, test) => Array.isArray(v) && v.length <= max && v.every(t
 const eindeutig = (liste, feld) => new Set(liste.map(e => e[feld])).size === liste.length;
 const stand = s => objekt(s) && Number.isSafeInteger(s.revision) && s.revision > 0 &&
     pruefeAustauschdatei({ typ: 'foxi-liste', version: 1, artikel: s.artikel }).gueltig;
+
+/**
+ * Eine Sicherung vor dem Prüfen aufräumen – beim Schreiben und beim Lesen.
+ *
+ * Das eingelesene Angebotsergebnis ist nach einer Woche wertlos, die
+ * Kaufhistorie nicht. Trotzdem machte ein einziges Angebot eines inzwischen
+ * gelöschten eigenen Ladens die ganze Sicherung unbrauchbar, und bemerkt
+ * wurde das erst beim Wiederherstellen. Deshalb fällt hier nur das Angebot
+ * weg. Beim Lesen rettet derselbe Schritt Sicherungen aus älteren Fassungen.
+ */
+export function sicherungAufraeumen(sicherung) {
+    const einstellungen = sicherung?.daten?.einstellungen;
+    if (!Array.isArray(einstellungen)) return sicherung;
+    const gespeichert = einstellungen.find(e => e?.schluessel === 'maerkte')?.wert;
+    const maerkte = Array.isArray(gespeichert) ? gespeichert.filter(objekt) : [];
+    return { ...sicherung, daten: { ...sicherung.daten, einstellungen: einstellungen.map(e =>
+        e?.schluessel === 'angebotsergebnis' && e.wert
+            ? { ...e, wert: bereinigeAngebotsergebnis(e.wert, maerkte).daten }
+            : e) } };
+}
 
 /** Vollsicherungen sind absichtlich ein anderes Format als geteilte Listen. */
 export function pruefeSicherung(daten) {

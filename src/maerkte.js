@@ -39,34 +39,62 @@ export function alsFilialauftrag(ort, haendler) {
 }
 
 const text = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+
+/** „45136 Essen" ist Postleitzahl **und** Ort. Wer beides in ein Feld schreibt,
+ *  soll die Zahl nicht doppelt in der Adresse wiederfinden. */
+export function plzUndOrt(eingabe) {
+    const treffer = String(eingabe || '').trim().match(/^((?:\d{5}\s+)*\d{5})(?:\s+(.*))?$/s);
+    return treffer
+        ? { plz: treffer[1].slice(-5), ort: (treffer[2] || '').trim() }
+        : { plz: '', ort: String(eingabe || '').trim() };
+}
+
+export function ortszeile(plz, stadt) {
+    const teile = plzUndOrt(stadt);
+    return [String(plz || '').trim() || teile.plz, teile.ort].filter(Boolean).join(' ');
+}
+
+const tag = (datum) => datum.toLocaleDateString('sv-SE');
+
+function filialFehler(m, erzeugt) {
+    if (!m || typeof m !== 'object' || !HAENDLER.some(h => h.name === m.haendler)) return 'haendler';
+    if (!text(m.adresse, 120) || !/\d/.test(m.adresse) || typeof m.plz !== 'string' || !/^\d{5}$/.test(m.plz) ||
+        !text(m.ort, 70) || `${m.adresse.trim()}, ${m.plz} ${m.ort.trim()}`.length > 200) return 'adresse';
+    if (!istOffizielleQuelle(m.marktseite, m) || typeof m.angebotsseite !== 'string' ||
+        (m.angebotsseite && !istOffizielleQuelle(m.angebotsseite, m))) return 'quelle';
+    if (!['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(m.status) || typeof m.grund !== 'string' ||
+        m.grund.length > 300 || (m.status !== 'vollstaendig' && !m.grund.trim()) ||
+        typeof m.geprueftAm !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(m.geprueftAm) ||
+        !Number.isFinite(Date.parse(m.geprueftAm)) || new Date(m.geprueftAm).toISOString().slice(0, 10) !== m.geprueftAm ||
+        m.geprueftAm > tag(new Date()) || m.geprueftAm > tag(new Date(erzeugt))) return 'bericht';
+    return null;
+}
+
+/**
+ * Vorschläge des Filialassistenten: die brauchbaren, dazu je aussortiertem
+ * Eintrag der Grund. `null` heißt, dass schon der Rahmen nicht stimmt.
+ */
 export function pruefeFilialergebnis(daten) {
     if (!daten || daten.typ !== 'foxi-maerkte' || daten.version !== 1 ||
         !text(daten.erzeugt, 80) || !Number.isFinite(Date.parse(daten.erzeugt)) ||
-        (daten.assistent !== undefined && !text(daten.assistent, 80)) ||
         !Array.isArray(daten.maerkte) || daten.maerkte.length > 24) return null;
-    const anzahl = new Map(), ids = new Set(), ergebnis = [];
+    const anzahl = new Map(), ids = new Set(), vorschlaege = [], fehler = [];
     for (const m of daten.maerkte) {
-        if (!m || !HAENDLER.some(h => h.name === m.haendler) || !text(m.adresse, 120) || !/\d/.test(m.adresse) ||
-            typeof m.plz !== 'string' || !/^\d{5}$/.test(m.plz) || !text(m.ort, 70) ||
-            !istOffizielleQuelle(m.marktseite, m) || typeof m.angebotsseite !== 'string' ||
-            (m.angebotsseite && !istOffizielleQuelle(m.angebotsseite, m)) || m.marktseite.length > 500 || m.angebotsseite.length > 500 ||
-            !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(m.status) || typeof m.grund !== 'string' ||
-            m.grund.length > 300 || (m.status !== 'vollstaendig' && !m.grund.trim()) ||
-            typeof m.geprueftAm !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(m.geprueftAm) ||
-            !Number.isFinite(Date.parse(m.geprueftAm)) || new Date(m.geprueftAm).toISOString().slice(0, 10) !== m.geprueftAm ||
-            m.geprueftAm > new Date().toLocaleDateString('sv-SE') || m.geprueftAm > daten.erzeugt.slice(0, 10)) return null;
+        const aussortieren = grund => fehler.push({ grund, name: [m?.haendler, m?.adresse]
+            .filter(t => typeof t === 'string' && t.trim()).join(' · ').slice(0, 100) });
+        const grund = filialFehler(m, daten.erzeugt);
+        if (grund) { aussortieren(grund); continue; }
         const wert = { haendler: m.haendler, adresse: m.adresse.trim(), plz: m.plz, ort: m.ort.trim(),
             markt: `${m.adresse.trim()}, ${m.plz} ${m.ort.trim()}`, marktseite: sichereAngebotsseite(m.marktseite),
             angebotsseite: m.angebotsseite ? sichereAngebotsseite(m.angebotsseite) : '', aktiv: true,
             status: m.status, grund: m.grund, geprueftAm: m.geprueftAm };
-        if (wert.markt.length > 200) return null;
         const key = marktSchluessel(wert);
         if (ids.has(key)) continue;
         ids.add(key);
         const n = (anzahl.get(m.haendler) || 0) + 1;
-        if (n > 3) return null;
+        if (n > 3) { aussortieren('zuviele'); continue; }
         anzahl.set(m.haendler, n);
-        ergebnis.push(wert);
+        vorschlaege.push(wert);
     }
-    return ergebnis;
+    return { vorschlaege, fehler };
 }

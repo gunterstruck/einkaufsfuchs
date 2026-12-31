@@ -1,4 +1,4 @@
-# Weiterentwicklung 0.18–0.20
+# Weiterentwicklung 0.18–0.20.1
 
 ## 0.18 – Transparenz
 
@@ -91,10 +91,25 @@ Bestandteil des bisherigen Profils. Alle neuen Einstellungen und Berichte gehör
 zur Vollsicherung; ältere Sicherungen bleiben gültig. Ergebnis und Historie werden
 in einer IndexedDB-Transaktion geschrieben.
 
+## 0.20.1 – Korrekturen aus der Durchsicht
+
+- `profilStand` (`foxi-recherche-2`) enthält nur noch Suchort und aktive Märkte.
+  Artikel, Wünsche und Artikelwahl gehören nicht mehr dazu: Die Liste ändert sich
+  täglich, deshalb galt zuvor fast jedes Ergebnis als veraltet. Stände aus 0.20.0
+  werden weiter gelesen und am selben Kern verglichen (`gleicherProfilStand()`).
+- Angebote, Prüfberichte und Filialvorschläge werden einzeln geprüft. Fehlerhafte
+  stehen mit Grund in der Zusammenfassung; mehr als drei Filialen je Händler
+  werden gekürzt statt alle abzulehnen.
+- Angezeigt wird nur, was zu einem noch vorhandenen und aktivierten Markt gehört.
+  `gleicheFiliale()` erlaubt dabei eine nachgetragene PLZ, nie einen anderen Ort.
+  Das gilt auch für die Historie.
+- `sicherungAufraeumen()` entfernt vor Export und Import nur unbrauchbare
+  Angebotsdaten. Alle übrigen Teile der Sicherung werden unverändert streng geprüft.
+
 ### Praxistest auf dem Smartphone
 
 1. Foxi vollständig schließen (auch andere Fenster) und neu öffnen. Unter „Mehr“
-   steht Version 0.20.0. Die vorhandene Liste und Produktwünsche bleiben erhalten.
+   steht Version 0.20.1. Die vorhandene Liste und Produktwünsche bleiben erhalten.
 2. „Meine Märkte“ öffnen, einen Markt bearbeiten oder über die KI Filialen suchen.
    Nur gewünschte Vorschläge antippen; erst dann übernehmen.
 3. Artikelumfang wählen, Datenübersicht lesen und Rechercheauftrag kopieren.
@@ -104,15 +119,15 @@ in einer IndexedDB-Transaktion geschrieben.
    übernehmen“ antippen. Alternativ von Hand einfügen oder Datei auswählen.
 5. In der Zusammenfassung vollständige und nicht lesbare Filialen vergleichen.
    Der kurze Hinweis auf der Einkaufsliste öffnet diese Übersicht erneut.
-6. Einen Produktwunsch ändern: „Mehr“ erinnert jetzt ans Aktualisieren. Eine
+6. Den Ort oder einen Markt ändern: „Mehr“ erinnert jetzt ans Aktualisieren. Eine
    Wiederholung des alten Ergebnisses zeigt den abweichenden Profilstand an.
 
 Browserabnahme unter Windows/Chrome mit mobilem iPhone-13-Profil, Tag und Nacht,
 Offline-Neustart, Zwischenablage und Dateialternative. Ein echtes iPhone/Safari
 muss der Praxistest abdecken; der Profilname emuliert kein iOS-Betriebssystem.
 
-Abnahme des Standes 0.20.0: 274 Unit-Tests, 113 vollständige Browserprüfungen,
-20 Alltagsprüfungen, 8 Updateprüfungen und 26 Prüfungen der neuen Recherchewege
+Abnahme des Standes 0.20.1: 286 Unit-Tests, 113 vollständige Browserprüfungen,
+20 Alltagsprüfungen, 8 Updateprüfungen und 37 Prüfungen der neuen Recherchewege
 bestanden. Die Browserstrecken kontrollieren JavaScript-/CSP-Fehler und fremde
 Netzwerkanfragen. Die lokale Abnahme führt keine echte Händlerrecherche durch;
 der Smartphone-Praxistest prüft die tatsächlichen Antworten der gewählten KI.

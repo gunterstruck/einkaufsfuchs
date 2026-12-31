@@ -285,7 +285,7 @@ export async function eintragAendern(artikelId, felder) {
 
 /** Eigener Artikel – der Ausnahmefall, wenn der Katalog etwas nicht kennt. */
 export async function artikelAnlegen(name, kategorieId, icon = '🛒') {
-    const sauber = String(name || '').trim();
+    const sauber = String(name || '').trim().slice(0, 300);
     if (!sauber) return null;
     const id = `eigen-${crypto.randomUUID()}`;
     const artikel = {
@@ -349,7 +349,7 @@ export async function produktwunschSetzen(artikelId, wert) {
    ──────────────────────────────────────────────────────────────────────── */
 
 export async function rezeptAnlegen(name, artikelIds) {
-    const sauber = String(name || '').trim();
+    const sauber = String(name || '').trim().slice(0, 300);
     if (!sauber || !artikelIds?.length) return null;
     const rezept = {
         id: `rezept-eigen-${crypto.randomUUID()}`,
