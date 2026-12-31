@@ -9,7 +9,7 @@
  * So bleiben Eingaben und die laufende App-Schale bei einem Update erhalten.
  */
 
-const CACHE = 'einkaufsfuchs-v0.18.0';
+const CACHE = 'einkaufsfuchs-v0.19.0';
 
 const SCHALE = [
     './',
@@ -37,6 +37,8 @@ const SCHALE = [
     'src/logik.js',
     'src/sicherung.js',
     'src/angebotsradar.js',
+    'src/maerkte.js',
+    'src/ui/filialassistent.js',
     'src/qrcode.js',
     'src/qrliste.js',
     'src/db.js',
@@ -65,13 +67,13 @@ const SCHALE = [
     'audio/film/teilen.mp3',
     'audio/film/privat.mp3',
     'audio/film/ende.mp3',
-    'favicon.ico?v=0.18.0',
-    'icons/foxi.svg?v=0.18.0',
-    'icons/favicon-64.png?v=0.18.0',
-    'icons/icon-192.png?v=0.18.0',
-    'icons/icon-512.png?v=0.18.0',
-    'icons/maskable-512.png?v=0.18.0',
-    'icons/apple-touch-icon.png?v=0.18.0'
+    'favicon.ico?v=0.19.0',
+    'icons/foxi.svg?v=0.19.0',
+    'icons/favicon-64.png?v=0.19.0',
+    'icons/icon-192.png?v=0.19.0',
+    'icons/icon-512.png?v=0.19.0',
+    'icons/maskable-512.png?v=0.19.0',
+    'icons/apple-touch-icon.png?v=0.19.0'
 ];
 
 self.addEventListener('install', (ereignis) => {

@@ -271,6 +271,7 @@ export function persoenlichesAngebotsprofil({ region = '', maerkte = [], artikel
             id: markt.id,
             haendler: markt.haendler,
             markt: markt.markt,
+            marktseite: markt.marktseite || '',
             angebotsseite: markt.angebotsseite || ''
         })),
         artikel: artikel.slice(0, 40).map((eintrag) => ({
@@ -495,8 +496,8 @@ export function pruefberichteGueltig(daten, maerkte = []) {
     return daten.marktPruefungen.every(p => {
         if (!p || !istText(p.marktId, 100) || ids.has(p.marktId)) return false;
         ids.add(p.marktId);
-        const markt = profil.find(m => m.id === p.marktId && m.haendler === p.haendler);
-        if (!markt || !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(p.status) || !istDatum(p.geprueftAm)) return false;
+        const markt = profil.find(m => m.id === p.marktId && m.haendler === p.haendler) || { haendler: p.haendler, markt: '' };
+        if (!istText(p.haendler, 80) || !['vollstaendig', 'teilweise', 'nicht_lesbar'].includes(p.status) || !istDatum(p.geprueftAm)) return false;
         if (p.geprueftAm > lokalerTag(new Date()) || p.geprueftAm > lokalerTag(new Date(daten.erzeugt))) return false;
         if (typeof p.grund !== 'string' || p.grund.length > 300 || (p.status !== 'vollstaendig' && !p.grund.trim())) return false;
         return (p.quelle === '' && p.status === 'nicht_lesbar') || istOffizielleQuelle(p.quelle, markt, profil);

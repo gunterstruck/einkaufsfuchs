@@ -1392,3 +1392,7 @@ body:has(.ef-weg-leiste:not([hidden])) .toast {
 .recherche-listenhinweis { display: block; max-width: 100%; margin: .5rem 0 1rem; text-align: left; }
 .recherche-zusammenfassung { padding-left: 1.2rem; }
 .recherche-zusammenfassung li { margin-bottom: .7rem; overflow-wrap: anywhere; }
+.filialen-links, .filialen-aktionen { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .75rem; }
+.filialen-auswahl, .filialen-vorschlaege { display: grid; gap: .7rem; }
+.filialen-auswahl label, .filialen-vorschlaege label { display: flex; align-items: flex-start; gap: .6rem; padding: .5rem 0; overflow-wrap: anywhere; }
+.filialen-auswahl input, .filialen-vorschlaege input { flex-shrink: 0; width: 1.25rem; height: 1.25rem; }

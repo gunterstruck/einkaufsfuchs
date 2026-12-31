@@ -305,6 +305,26 @@ const DE = {
         laufwegMerken: 'Diesen Laufweg merken'
     },
 
+    filialen: {
+        bearbeiten: 'Markt bearbeiten', entfernen: 'Entfernen',
+        adresse: 'Straße und Hausnummer (optional)', plz: 'PLZ (optional)', ort: 'Ort',
+        marktseite: 'Offizielle Marktseite', angebotsseite: 'Direkte Angebotsseite', aktiv: 'Für Angebotscheck verwenden',
+        maps: '📍 Auf Google Maps suchen', offizielleSuche: 'Offizielle Filialsuche öffnen',
+        linksHinweis: 'Erst beim Antippen öffnet sich die externe Seite. Google erhält dann Händler und Suchort. Es wird kein Standort automatisch ermittelt.',
+        plzFehler: 'Bitte eine fünfstellige PLZ eingeben oder das Feld leer lassen.',
+        speicherFehler: 'Bitte Adresse und Eingaben prüfen. Dieselbe Filiale darf nur einmal gespeichert sein; höchstens 200 Märkte.',
+        kiTitel: '✨ Mit meiner KI Filialen finden',
+        kiIntro: 'Ort oder PLZ und Händler wählen, Auftrag kopieren und deiner KI geben. Danach ihr JSON einlesen und die gewünschten Filialen antippen.',
+        kiDaten: 'Der Auftrag enthält nur den hier eingegebenen Suchort und die gewählten Händler. Keine Einkaufsliste, Produktwünsche oder Kaufhistorie.',
+        auswahlFehlt: 'Bitte einen Ort und mindestens einen Händler wählen.',
+        auswahlTitel: 'Welche Filialen möchtest du übernehmen?',
+        auswahlHinweis: 'Keine Filiale ist vorausgewählt. Prüfe Adresse und offizielle Seiten. Die Lesbarkeit ist eine Angabe der KI aus der Filialsuche; der nächste Angebotscheck prüft erneut.',
+        bereitsVorhanden: 'Bereits gespeichert', uebernehmen: 'Ausgewählte Filialen übernehmen',
+        nichtsGewaehlt: 'Tippe zuerst die gewünschten Filialen an.', uebernommen: n => `${n} Filialen lokal übernommen.`,
+        importFehler: 'Das ist kein gültiges Filialergebnis mit offiziellen Händlerseiten.',
+        importTitel: 'Filialergebnis einfügen', jsonLabel: 'JSON des Filialassistenten', pruefen: 'Filialvorschläge prüfen'
+    },
+
     recherche: {
         vollstaendig: '🟢 Vollständig geprüft',
         teilweise: '🟡 Teilweise geprüft',

@@ -533,6 +533,7 @@ await seite.waitForSelector('.angebote-eingabe');
 await seite.locator('.angebote-eingabe').fill(JSON.stringify(agentenergebnis, null, 2));
 await seite.locator('.dialog-knoepfe .primary').tap();
 await seite.waitForSelector('.angebote-details', { state: 'attached' });
+await seite.getByRole('dialog').getByRole('button', { name: 'Fertig', exact: true }).click();
 await seite.locator('.angebote-details > summary').tap();
 await seite.waitForSelector('.angebotsliste');
 const eingefuegterText = await seite.locator('.angebotsliste').textContent();
@@ -577,6 +578,7 @@ pruefe(zuordnungsMeldung?.includes('1 aktuelles Angebot übernommen') &&
     zuordnungsMeldung.includes('1 ohne Filiale'),
     `Ein Angebot ohne Filiale aus „Meine Märkte" wird sichtbar ausgelassen (${zuordnungsMeldung})`);
 await seite.waitForSelector('.angebote-details', { state: 'attached' });
+await seite.getByRole('dialog').getByRole('button', { name: 'Fertig', exact: true }).click();
 await seite.locator('.angebote-details > summary').tap();
 const zugeordnet = await seite.locator('.angebotsliste').textContent();
 pruefe(zugeordnet?.includes('REWE · Rellinghauser Straße 239, Essen'),
@@ -614,6 +616,7 @@ const [angebotsDateiwaehler] = await Promise.all([
 ]);
 await angebotsDateiwaehler.setFiles(angebotsPfad);
 await seite.waitForSelector('.angebote-details', { state: 'attached' });
+await seite.getByRole('dialog').getByRole('button', { name: 'Fertig', exact: true }).click();
 await seite.locator('.angebote-details > summary').tap();
 await seite.waitForSelector('.angebotsliste > li:nth-child(2)');
 const angebotsText = await seite.locator('.angebotsliste').textContent();

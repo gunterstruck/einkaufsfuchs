@@ -7,6 +7,8 @@
  */
 
 import { t } from '../texte.js';
+import { FILIALSUCHE, mapsSuche } from '../maerkte.js';
+import { filialassistentStarten } from './filialassistent.js';
 import { VERSION } from '../version.js';
 import { kaufStatistik, datumDeutsch } from '../logik.js';
 import { HAENDLER, sichereAngebotsseite, angebotStatus, gruppiereAngebote, preisDeutsch, filialName, kurzeFiliale } from '../angebotsradar.js';
@@ -518,18 +520,21 @@ function maerkteBereich() {
             const text = document.createElement('span');
             text.textContent = `${markt.haendler} · ${markt.markt}`;
             text.append(marktStatusElement(markt));
-            const entfernen = knopf('Entfernen', () => marktLoeschen(markt.id));
+            const bearbeiten = knopf(t('filialen.bearbeiten'), () => marktDialog(markt));
+            bearbeiten.className = 'link-knopf';
+            const entfernen = knopf(t('filialen.entfernen'), () => marktLoeschen(markt.id));
             entfernen.className = 'link-knopf';
-            zeile.append(haken, text, entfernen);
+            zeile.append(haken, text, bearbeiten, entfernen);
             liste.append(zeile);
         }
         details.append(liste);
     }
-    details.append(knopf(t('angebote.marktHinzufuegen'), marktDialog));
+    details.append(knopfleiste(knopf(t('angebote.marktHinzufuegen'), () => marktDialog()),
+        knopf(t('filialen.kiTitel'), filialassistentStarten)));
     return details;
 }
 
-function marktDialog() {
+function marktDialog(vorhanden = null) {
     const haendler = document.createElement('select');
     haendler.setAttribute('aria-label', t('angebote.haendler'));
     for (const name of [...HAENDLER.map(h => h.name), t('angebote.sonstigerLaden')]) {
@@ -537,26 +542,62 @@ function marktDialog() {
     }
     const filiale = dialogFeld({ platzhalter: t('angebote.marktPlatzhalter'), beschriftung: t('angebote.marktBeschriftung') });
     const quelle = dialogFeld({ platzhalter: t('angebote.eigeneQuelle'), beschriftung: t('angebote.eigeneQuelle') });
+    const adresse = dialogFeld({ platzhalter: t('filialen.adresse'), beschriftung: t('filialen.adresse') });
+    const plz = dialogFeld({ platzhalter: t('filialen.plz'), beschriftung: t('filialen.plz') });
+    plz.inputMode = 'numeric'; plz.maxLength = 5;
+    const stadt = dialogFeld({ platzhalter: t('filialen.ort'), beschriftung: t('filialen.ort') });
+    const marktseite = dialogFeld({ platzhalter: t('filialen.marktseite'), beschriftung: t('filialen.marktseite') });
+    marktseite.type = 'url';
+    const aktivLabel = document.createElement('label');
+    const aktiv = document.createElement('input'); aktiv.type = 'checkbox'; aktiv.checked = vorhanden?.aktiv !== false;
+    aktivLabel.append(aktiv, document.createTextNode(t('filialen.aktiv')));
+    const maps = document.createElement('a');
+    maps.textContent = t('filialen.maps'); maps.target = '_blank'; maps.rel = 'noopener noreferrer';
+    const suche = document.createElement('a');
+    suche.textContent = t('filialen.offizielleSuche'); suche.target = '_blank'; suche.rel = 'noopener noreferrer';
+    const links = document.createElement('div'); links.className = 'filialen-links'; links.append(maps, suche);
+    const linkAktualisieren = () => {
+        maps.href = mapsSuche(haendler.value, [plz.value, stadt.value || ort()].filter(Boolean).join(' '));
+        suche.hidden = !FILIALSUCHE[haendler.value];
+        if (!suche.hidden) suche.href = FILIALSUCHE[haendler.value];
+    };
+    for (const feld of [plz, stadt]) feld.addEventListener('input', linkAktualisieren);
     quelle.type = 'url';
     const auswahl = () => {
         const sonstig = !HAENDLER.some(h => h.name === haendler.value);
         filiale.placeholder = t(sonstig ? 'angebote.nameUndAdresse' : 'angebote.marktPlatzhalter');
         filiale.setAttribute('aria-label', t(sonstig ? 'angebote.nameUndAdresse' : 'angebote.marktBeschriftung'));
         quelle.value = HAENDLER.find(h => h.name === haendler.value)?.url || '';
+        linkAktualisieren();
     };
     haendler.addEventListener('change', auswahl);
     auswahl();
+    if (vorhanden) {
+        haendler.value = vorhanden.haendler; auswahl();
+        filiale.value = vorhanden.markt; adresse.value = vorhanden.adresse || '';
+        plz.value = vorhanden.plz || ''; stadt.value = vorhanden.ort || '';
+        marktseite.value = vorhanden.marktseite || ''; quelle.value = vorhanden.angebotsseite || '';
+    } else stadt.value = ort();
+    linkAktualisieren();
+    for (const feld of [adresse, plz, stadt]) feld.addEventListener('input', () => {
+        if (adresse.value.trim()) filiale.value = [adresse.value.trim(), [plz.value, stadt.value.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    });
+    filiale.addEventListener('input', () => { adresse.value = ''; });
     const sichern = async () => {
-        if (quelle.value.trim() && !sichereAngebotsseite(quelle.value.trim())) { melde(t('angebote.quelleFehler')); return false; }
-        const gespeichert = await marktSpeichern({ haendler: haendler.value, markt: filiale.value, angebotsseite: quelle.value.trim() });
-        if (!gespeichert) { melde(t('angebote.marktFehlt')); return false; }
+        if ([quelle.value.trim(), marktseite.value.trim()].some(url => url && !sichereAngebotsseite(url))) { melde(t('angebote.quelleFehler')); return false; }
+        if (plz.value && !/^\d{5}$/.test(plz.value)) { melde(t('filialen.plzFehler')); return false; }
+        const markt = filiale.value;
+        const gespeichert = await marktSpeichern({ id: vorhanden?.id, haendler: haendler.value, markt, angebotsseite: quelle.value.trim(),
+            adresse: adresse.value, plz: plz.value, ort: stadt.value, marktseite: marktseite.value, aktiv: aktiv.checked });
+        if (!gespeichert) { melde(t('filialen.speicherFehler')); return false; }
         schliesseDialog();
         melde(t('angebote.marktGespeichert'));
     };
     zeigeDialog({
-        titel: t('angebote.marktHinzufuegen'),
+        titel: t(vorhanden ? 'filialen.bearbeiten' : 'angebote.marktHinzufuegen'),
         fokus: true,
-        koerper: [haendler, filiale, quelle, absatz(t('angebote.quellenHinweis'), 'muted small'), absatz(t('angebote.marktLokal'), 'muted small')],
+        koerper: [haendler, filiale, adresse, plz, stadt, links, absatz(t('filialen.linksHinweis'), 'muted small'), marktseite, quelle, aktivLabel,
+            absatz(t('angebote.quellenHinweis'), 'muted small'), absatz(t('angebote.marktLokal'), 'muted small')],
         knoepfe: [{ text: t('menge.fertig'), betont: true, offenLassen: true, wirkung: sichern }]
     });
 }

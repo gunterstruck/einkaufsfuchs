@@ -34,6 +34,10 @@ export function pruefeSicherung(daten) {
         if (e.ort !== undefined && !text(e.ort,1000)) return false;
         const maerkte = e.maerkte || [];
         if (!menge(maerkte,200,m => objekt(m) && id(m.id) && text(m.haendler,80) && text(m.markt,200) && text(m.angebotsseite,500) && (!m.angebotsseite || sichereAngebotsseite(m.angebotsseite)) && typeof m.aktiv === 'boolean')) return false;
+        if (maerkte.some(m => (m.adresse !== undefined && !text(m.adresse,120)) ||
+            (m.plz !== undefined && (typeof m.plz !== 'string' || (m.plz !== '' && !/^\d{5}$/.test(m.plz)))) ||
+            (m.ort !== undefined && !text(m.ort,70)) || (m.marktseite !== undefined &&
+                (!text(m.marktseite,500) || (m.marktseite !== '' && !sichereAngebotsseite(m.marktseite)))))) return false;
         if (e.angebotsergebnis && !pruefeAngebotsergebnis(e.angebotsergebnis, maerkte).gueltig) return false;
         if (e.angebotseinfuehrungErledigt !== undefined && typeof e.angebotseinfuehrungErledigt !== 'boolean') return false;
         if (e.wiederkaufSpaeter !== undefined && (!objekt(e.wiederkaufSpaeter) || Object.entries(e.wiederkaufSpaeter).some(([k,v]) => !id(k) || !zahl(v)))) return false;

@@ -12,7 +12,7 @@ import { zeigeBereich, beiBereichswechsel } from './schale.js';
 import { FILM_ADRESSE } from '../film/modus.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICON_HREF = 'icons/foxi.svg?v=0.18.0';
+const ICON_HREF = 'icons/foxi.svg?v=0.19.0';
 
 let behaelter = null;
 let scrollBereich = null;

@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.18.0-orange)
+![Version](https://img.shields.io/badge/Version-0.19.0-orange)
 
 **Tippen statt Tippen.**
 
@@ -389,6 +389,14 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.19.0
+
+- **Filialen bearbeiten.** Adresse, PLZ, Ort, offizielle Markt- und Angebotsseite
+  lassen sich nachtragen; Aktivierung und Entfernen bleiben direkt erreichbar.
+- **Filialen finden.** Google Maps und die offiziellen Händlersuchen öffnen erst
+  auf Tipp. Der separate KI-Filialassistent liefert bis zu drei Vorschläge pro
+  Händler; übernommen werden ausschließlich selbst ausgewählte Filialen.
+
 ## Neu in 0.18.0
 
 - **Jede Filiale zeigt ihren Prüfstand.** Vollständig, teilweise, nicht lesbar,
@@ -465,7 +473,7 @@ Technischer Vertrag und Prüfungen: [docs/RECHERCHE.md](docs/RECHERCHE.md).
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.18.0):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.19.0):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis

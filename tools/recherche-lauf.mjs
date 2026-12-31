@@ -52,6 +52,32 @@ try {
     await p.getByRole('button', { name: 'Angebote übernehmen', exact: true }).click();
     ok(await p.locator('textarea').inputValue() === '{kaputt', 'Ungültiges JSON bleibt zur Korrektur stehen');
     await p.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+    await p.locator('#tab-mehr').click();
+    if (!await p.locator('.meine-maerkte').evaluate(el => el.open)) await p.locator('.meine-maerkte summary').click();
+    await p.getByRole('button', { name: 'Markt bearbeiten', exact: true }).first().click();
+    await p.getByRole('textbox', { name: 'Filiale oder Adresse', exact: true }).fill('Neuer Weg 3, 45136 Essen');
+    await p.getByRole('button', { name: 'Fertig', exact: true }).click();
+    ok(await p.evaluate(async () => (await import('./src/zustand.js')).maerkte()[0].id === 'm1'), 'Bearbeiten bewahrt die Filial-ID');
+    ok(await p.evaluate(async () => (await import('./src/zustand.js')).maerkte()[0].markt === 'Neuer Weg 3, 45136 Essen'), 'Geänderte Adresse gespeichert');
+    await p.getByRole('button', { name: 'Markt hinzufügen', exact: true }).click();
+    await p.getByRole('combobox', { name: 'Händler' }).selectOption('REWE');
+    await p.getByRole('textbox', { name: 'PLZ (optional)', exact: true }).fill('45136');
+    await p.getByRole('textbox', { name: 'Ort', exact: true }).fill('Essen');
+    ok(await p.getByRole('link', { name: '📍 Auf Google Maps suchen' }).getAttribute('href') === 'https://www.google.com/maps/search/?api=1&query=REWE%2045136%20Essen', 'Maps-Suche trägt nur Händler und eingegebenen Ort');
+    ok(await p.getByRole('link', { name: 'Offizielle Filialsuche öffnen' }).getAttribute('href') === 'https://www.rewe.de/marktsuche/', 'Offizielle REWE-Suche erreichbar, ohne automatischen Aufruf');
+    await p.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+    await p.evaluate(async () => {
+        const f = await import('./src/ui/filialassistent.js');
+        const tag = new Date().toLocaleDateString('sv-SE');
+        f.filialvorschlaegeAnzeigen({ typ: 'foxi-maerkte', version: 1, erzeugt: new Date().toISOString(), maerkte: [{
+            haendler: 'REWE', adresse: 'Auswahlweg 4', plz: '45136', ort: 'Essen', marktseite: 'https://www.rewe.de/marktseite/essen/',
+            angebotsseite: '', status: 'vollstaendig', grund: '', geprueftAm: tag }] });
+    });
+    ok(await p.locator('.filialen-vorschlaege input:checked').count() === 0, 'KI-Filialen werden niemals vorausgewählt');
+    await p.locator('.filialen-vorschlaege input').check();
+    await p.getByRole('button', { name: 'Ausgewählte Filialen übernehmen', exact: true }).click();
+    await warteBis(p, async () => (await import('./src/zustand.js')).maerkte().length === 3, 'ausgewählte Filiale gespeichert');
+    ok(await p.evaluate(async () => (await import('./src/zustand.js')).maerkte().length === 3), 'Nur bewusst gewählte Filiale dauerhaft übernommen');
     const bilder = process.env.FOXI_BILDER || join(tmpdir(), 'foxi-recherche-bilder');
     mkdirSync(bilder, { recursive: true });
     await p.locator('#tab-mehr').click();
