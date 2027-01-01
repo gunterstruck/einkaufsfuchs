@@ -4,7 +4,7 @@
 ![Kein Konto](https://img.shields.io/badge/Kein%20Konto-kein%20Login%2C%20kein%20Backend-0f766e)
 ![PWA](https://img.shields.io/badge/PWA-offlinef%C3%A4hig-purple)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow)
-![Version](https://img.shields.io/badge/Version-0.20.1-orange)
+![Version](https://img.shields.io/badge/Version-0.21.0-orange)
 
 **Tippen statt Tippen.**
 
@@ -260,12 +260,13 @@ der Adresse erreichbar. Das ist kein Leck – dieselben Dateien liegen ohnehin
 ### Prüfen
 
 ```bash
-npm install && npm test          # 286 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
+npm install && npm test          # 292 Unit-Tests (Logik, Daten, Import, PWA und Designsystem)
 
 npm i --no-save playwright && npx playwright install chromium
 node tools/durchlauf.mjs         # 113 Prüfungen im echten Browser + Bilder
 node tools/update-lauf.mjs       # 8 Prüfungen: Update mit zwei offenen Fenstern
 node tools/alltag-lauf.mjs       # 20 Prüfungen: Alltagsfunktionen, KI-Auftrag senden und kopieren, Gerätewechsel und Vollsicherung
+node tools/eingang-lauf.mjs       # 26 Prüfungen: geteilte Dateien auf Android empfangen, iPhone-Weg unverändert
 ```
 
 Die Prüfstrecke (113 Prüfungen) fährt die Abnahmekriterien ab, die man mit
@@ -389,6 +390,16 @@ in den normalen Listenexport aufgenommen.
 ---
 
 
+## Neu in 0.21.0
+
+- **Ergebnis direkt teilen (Android).** Die Ergebnisdatei in der KI-App teilen und
+  EinkaufsFuchs wählen: Die App öffnet sich, prüft und übernimmt die Angebote.
+  Auch Filialvorschläge und geteilte Einkaufslisten kommen so an, dort
+  entscheidest du wie bisher selbst. Die App muss installiert sein. Die Datei
+  bleibt auf dem Gerät.
+- **iPhone unverändert.** iOS bietet Web-Apps nicht als Ziel im Teilen-Menü an.
+  Dort bleiben „Aus Zwischenablage übernehmen“ und „Ergebnisdatei auswählen“.
+
 ## Neu in 0.20.1
 
 - **Die Vollsicherung bleibt brauchbar.** Wer einen eigenen Laden löschte oder
@@ -502,7 +513,7 @@ Technischer Vertrag und Prüfungen: [docs/RECHERCHE.md](docs/RECHERCHE.md).
 
 ## Stand und was als Nächstes kommt
 
-**Gebaut (v0.20.1):** Version 1 ist inhaltlich vollständig – Basismodus,
+**Gebaut (v0.21.0):** Version 1 ist inhaltlich vollständig – Basismodus,
 lernender Katalog, Rezepte, Kategorie-Reihenfolge per Ziehen, Teilen als
 Datei mit Zusammenführung beim Import, Briefing-Export, Statistik,
 Offlinebetrieb, Installierbarkeit. Der geführte Angebotscheck verbindet Foxis
