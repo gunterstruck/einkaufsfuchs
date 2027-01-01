@@ -334,6 +334,10 @@ const DE = {
         importTitel: 'Filialergebnis einfügen', jsonLabel: 'JSON des Filialassistenten', pruefen: 'Filialvorschläge prüfen'
     },
 
+    eingang: {
+        titel: 'Geteiltes Angebotsergebnis',
+        unlesbar: 'Darin steckt kein Ergebnis und keine Liste für EinkaufsFuchs.'
+    },
     recherche: {
         daten: (m, liste, oft, ort) => `Dieser Auftrag enthält: ${m} ausgewählte Märkte · ${liste} Artikel der aktuellen Einkaufsliste · ${oft} häufig gekaufte Artikel · Ort: ${ort}`,
         keinOrt: 'nicht eingetragen', auchHaeufig: 'Auch häufig gekaufte Artikel berücksichtigen', nurListe: 'Nur aktuelle Einkaufsliste prüfen',
@@ -455,6 +459,8 @@ const DE = {
         schritt3Titel: 'Treffer zurück zu EinkaufsFuchs',
         schritt3Text:
             'Der Assistent liefert möglichst eine EinkaufsFuchs-Datei. Alternativ kopierst du sein vollständiges Ergebnis und fügst es hier ein.',
+        schritt3TextAndroid:
+            'Am schnellsten: die fertige Datei in der KI-App teilen und EinkaufsFuchs wählen. Dafür muss EinkaufsFuchs installiert sein. Sonst kopierst du das vollständige Ergebnis oder wählst die Datei hier aus.',
         imBrowserOeffnen: 'Im Browser öffnen',
         anleitungOeffnen: 'Aufgaben einrichten',
         claudeText: 'Cowork kann wiederkehrende Webrecherchen und Dateien bearbeiten.',

@@ -100,6 +100,13 @@ export function kannAnAppSenden() {
         (typeof navigator.canShare !== 'function' || navigator.canShare({ text: 'Foxi' }));
 }
 
+/** Kann EinkaufsFuchs selbst im Teilen-Menü stehen? Das gibt es nur unter
+ *  Android mit Chromium. Der Browser verrät es nicht direkt; fälschlich „nein"
+ *  kostet nur den Hinweis, der Empfang selbst hängt nicht davon ab. */
+export function kannGeteiltesEmpfangen() {
+    return navigator.userAgentData?.platform === 'Android';
+}
+
 /**
  * Den Auftrag über das Teilen-Menü direkt an die KI-App geben.
  *
@@ -434,7 +441,7 @@ export function zeigeAngebotsEinfuehrung() {
             schritt(
                 3,
                 t('angebote.schritt3Titel'),
-                t('angebote.schritt3Text'),
+                t(kannGeteiltesEmpfangen() ? 'angebote.schritt3TextAndroid' : 'angebote.schritt3Text'),
                 aktionsknopf(t('angebote.ergebnisEinfuegen'), ergebnisEinfuegen),
                 aktionsknopf(t('angebote.ergebnisdatei'), ergebnisdateiEinlesen)
             )

@@ -1,4 +1,4 @@
-# Weiterentwicklung 0.18–0.20.1
+# Weiterentwicklung 0.18–0.21.0
 
 ## 0.18 – Transparenz
 
@@ -106,10 +106,21 @@ in einer IndexedDB-Transaktion geschrieben.
 - `sicherungAufraeumen()` entfernt vor Export und Import nur unbrauchbare
   Angebotsdaten. Alle übrigen Teile der Sicherung werden unverändert streng geprüft.
 
+## 0.21.0 – Ergebnis über das Teilen-Menü empfangen (Android)
+
+- Manifest: `share_target` nimmt JSON- und Textdateien sowie geteilten Text an.
+- `sw.js` legt den Inhalt in den Zwischenspeicher `foxi-eingang` und leitet auf
+  `./#geteilt` um. `src/eingang.js` holt ihn einmal ab und löscht ihn.
+- `src/ui/eingang.js` verteilt nach `typ` an die vorhandenen Importe. Es gibt keine
+  zweite Prüfung und keine gelockerte.
+- Die Anfrage endet im Service Worker. Nur wenn der fehlt (Websitedaten gelöscht,
+  Symbol noch da), ginge sie an den Hoster, der sie ohne Verarbeitung ablehnt.
+- Android übernimmt Änderungen am Manifest erst mit Verzögerung.
+
 ### Praxistest auf dem Smartphone
 
 1. Foxi vollständig schließen (auch andere Fenster) und neu öffnen. Unter „Mehr“
-   steht Version 0.20.1. Die vorhandene Liste und Produktwünsche bleiben erhalten.
+   steht Version 0.21.0. Die vorhandene Liste und Produktwünsche bleiben erhalten.
 2. „Meine Märkte“ öffnen, einen Markt bearbeiten oder über die KI Filialen suchen.
    Nur gewünschte Vorschläge antippen; erst dann übernehmen.
 3. Artikelumfang wählen, Datenübersicht lesen und Rechercheauftrag kopieren.
@@ -117,6 +128,7 @@ in einer IndexedDB-Transaktion geschrieben.
    ebenfalls durch den neuen Auftrag ersetzen.
 4. Das vollständige Ergebnis-JSON kopieren und in Foxi „Aus Zwischenablage
    übernehmen“ antippen. Alternativ von Hand einfügen oder Datei auswählen.
+   Android: die Datei in der KI-App teilen und EinkaufsFuchs wählen.
 5. In der Zusammenfassung vollständige und nicht lesbare Filialen vergleichen.
    Der kurze Hinweis auf der Einkaufsliste öffnet diese Übersicht erneut.
 6. Den Ort oder einen Markt ändern: „Mehr“ erinnert jetzt ans Aktualisieren. Eine
@@ -126,8 +138,8 @@ Browserabnahme unter Windows/Chrome mit mobilem iPhone-13-Profil, Tag und Nacht,
 Offline-Neustart, Zwischenablage und Dateialternative. Ein echtes iPhone/Safari
 muss der Praxistest abdecken; der Profilname emuliert kein iOS-Betriebssystem.
 
-Abnahme des Standes 0.20.1: 286 Unit-Tests, 113 vollständige Browserprüfungen,
-20 Alltagsprüfungen, 8 Updateprüfungen und 37 Prüfungen der neuen Recherchewege
-bestanden. Die Browserstrecken kontrollieren JavaScript-/CSP-Fehler und fremde
+Abnahme des Standes 0.21.0: 292 Unit-Tests, 113 vollständige Browserprüfungen,
+20 Alltagsprüfungen, 8 Updateprüfungen, 37 Prüfungen der Recherchewege und
+26 Prüfungen des Eingangs (`tools/eingang-lauf.mjs`) bestanden. Die Browserstrecken kontrollieren JavaScript-/CSP-Fehler und fremde
 Netzwerkanfragen. Die lokale Abnahme führt keine echte Händlerrecherche durch;
 der Smartphone-Praxistest prüft die tatsächlichen Antworten der gewählten KI.

@@ -11,10 +11,21 @@
   "background_color": "#f8fafc",
   "theme_color": "#0d9488",
   "categories": ["shopping", "lifestyle", "productivity"],
+  "share_target": {
+    "action": "./teilen",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "text": "text",
+      "files": [
+        { "name": "datei", "accept": ["application/json", ".json", "text/plain", ".txt"] }
+      ]
+    }
+  },
   "icons": [
-    { "src": "icons/icon-192.png?v=0.20.1", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png?v=0.20.1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png?v=0.20.1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/foxi.svg?v=0.20.1", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "icons/icon-192.png?v=0.21.0", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png?v=0.21.0", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png?v=0.21.0", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/foxi.svg?v=0.21.0", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

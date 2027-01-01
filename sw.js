@@ -9,7 +9,7 @@
  * So bleiben Eingaben und die laufende App-Schale bei einem Update erhalten.
  */
 
-const CACHE = 'einkaufsfuchs-v0.20.1';
+const CACHE = 'einkaufsfuchs-v0.21.0';
 
 const SCHALE = [
     './',
@@ -54,6 +54,8 @@ const SCHALE = [
     'src/ui/dialog.js',
     'src/ui/teilen.js',
     'src/ui/angebote.js',
+    'src/eingang.js',
+    'src/ui/eingang.js',
     'src/ui/artikelblatt.js',
     'src/daten/katalog.json',
     'src/daten/rezepte.json',
@@ -68,13 +70,13 @@ const SCHALE = [
     'audio/film/teilen.mp3',
     'audio/film/privat.mp3',
     'audio/film/ende.mp3',
-    'favicon.ico?v=0.20.1',
-    'icons/foxi.svg?v=0.20.1',
-    'icons/favicon-64.png?v=0.20.1',
-    'icons/icon-192.png?v=0.20.1',
-    'icons/icon-512.png?v=0.20.1',
-    'icons/maskable-512.png?v=0.20.1',
-    'icons/apple-touch-icon.png?v=0.20.1'
+    'favicon.ico?v=0.21.0',
+    'icons/foxi.svg?v=0.21.0',
+    'icons/favicon-64.png?v=0.21.0',
+    'icons/icon-192.png?v=0.21.0',
+    'icons/icon-512.png?v=0.21.0',
+    'icons/maskable-512.png?v=0.21.0',
+    'icons/apple-touch-icon.png?v=0.21.0'
 ];
 
 self.addEventListener('install', (ereignis) => {
@@ -101,6 +103,10 @@ self.addEventListener('activate', (ereignis) => {
 
 self.addEventListener('fetch', (ereignis) => {
     const anfrage = ereignis.request;
+    if (anfrage.method === 'POST' && anfrage.url === new URL('teilen', self.registration.scope).href) {
+        ereignis.respondWith(geteiltesAnnehmen(anfrage));
+        return;
+    }
     if (anfrage.method !== 'GET') return;
 
     const adresse = new URL(anfrage.url);
@@ -115,6 +121,38 @@ self.addEventListener('fetch', (ereignis) => {
     }
     ereignis.respondWith(ausSpeicherOderNetz(ereignis));
 });
+
+/**
+ * Android hat eine Datei an EinkaufsFuchs geteilt (`share_target` im Manifest).
+ *
+ * Die Anfrage sieht aus wie ein Hochladen, verlässt das Gerät aber nicht: Sie
+ * endet hier. Der Text wartet im Eingang, bis die App ihn abholt, liest und
+ * löscht (src/eingang.js). Geprüft wird dort, nicht hier.
+ *
+ * Gekürzt wird, damit eine versehentlich geteilte Riesendatei nicht den
+ * Speicher füllt; über dieser Größe lehnt die App ohnehin ab. Der Name beginnt
+ * nicht mit „einkaufsfuchs-", sonst räumte ein Update ihn weg.
+ */
+const EINGANG = 'foxi-eingang';
+const EINGANG_GRENZE = 1024 * 1024;
+
+async function geteiltesAnnehmen(anfrage) {
+    try {
+        const formular = await anfrage.formData();
+        const texte = [];
+        for (const teil of [...formular.getAll('datei').slice(0, 3), ...formular.getAll('text').slice(0, 1)]) {
+            texte.push(typeof teil === 'string'
+                ? teil.slice(0, EINGANG_GRENZE)
+                : await teil.slice(0, EINGANG_GRENZE).text());
+        }
+        const eingang = await caches.open(EINGANG);
+        await eingang.put(new URL('eingang', self.registration.scope).href, new Response(JSON.stringify(texte)));
+    } catch (fehler) {
+        /* Die App öffnet sich trotzdem und sagt, dass nichts Lesbares ankam. */
+        console.debug('[Foxi] Geteiltes nicht gelesen', fehler);
+    }
+    return Response.redirect(new URL('./#geteilt', self.registration.scope).href, 303);
+}
 
 /**
  * Seiten und Module bleiben bis zur sicheren Aktivierung auf demselben Stand:

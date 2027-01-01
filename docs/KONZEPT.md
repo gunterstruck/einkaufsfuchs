@@ -512,6 +512,13 @@ Apps installiert sind, und der Auftrag landet in der App, mit deren Konto.
 Das umgeht Zwischenablage und Link zugleich, und es bleibt beim Grundsatz:
 Ein Mensch tippt, wählt und schickt ab; Foxi sendet nichts selbst.
 
+Seit 0.21.0 gibt es auf Android auch den **Rückweg** über das Teilen-Menü
+(`share_target` im Manifest). Der Service Worker nimmt die Datei auf dem Gerät
+entgegen, die App liest sie über dieselben Prüfungen wie jeden anderen Import.
+Ein Ergebnis ohne Profilstand fragt vorher nach, denn diesen Weg könnte auch eine
+fremde Seite anstoßen. Antippen statt Teilen geht nicht: `file_handlers` gibt es
+nur am Computer. iOS kennt beides nicht, dort bleibt alles wie zuvor.
+
 Kopieren bleibt daneben, am Computer ist es der Hauptweg. Es läuft jetzt auf
 zwei unabhängigen Wegen: zuerst synchron über ein unsichtbares Textfeld und
 `execCommand('copy')` (noch sicher innerhalb des Fingertipps), dann über
@@ -980,7 +987,7 @@ Leiste am unteren Rand bleibt, wenn sich die Fensterhöhe ändert.
 ## 11. Prüfen
 
 ```bash
-npm test                    # 286 Unit-Tests: Sortierung, Suche, Gruppierung,
+npm test                    # 292 Unit-Tests: Sortierung, Suche, Gruppierung,
                             # Exporte, Import, Datenintegrität
 node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser (Chromium,
                             # iPhone-13-Profil) + die Bilder in docs/bilder/

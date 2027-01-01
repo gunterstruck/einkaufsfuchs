@@ -56,11 +56,12 @@ QR-Code mehr.
 
 ```bash
 npm run dev                 # http://localhost:8080 – ohne npm install
-npm install && npm test     # 286 Unit-Tests
+npm install && npm test     # 292 Unit-Tests
 node tools/durchlauf.mjs    # 113 Prüfungen im echten Browser + Bilder
 node tools/alltag-lauf.mjs  # 20 Alltagsprüfungen
 node tools/update-lauf.mjs  # 8 Updateprüfungen
 node tools/recherche-lauf.mjs # mobile KI-Brücke, Filialauswahl, Historie und Offline-Neustart
+node tools/eingang-lauf.mjs # geteilte Dateien empfangen (Android), iPhone-Weg unverändert
 ```
 
 Für die Prüfstrecke einmalig:
